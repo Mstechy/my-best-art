@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Search, Store, CheckCircle2, Snowflake, Ban, ShieldCheck, ShieldOff, UserCheck, UserX, Crown, ShoppingBag } from "lucide-react";
@@ -28,6 +29,20 @@ interface UserAccount {
   order_count: number;
 }
 
+interface SellerApplication {
+  id: string;
+  applicant_id: string;
+  business_name: string;
+  business_description: string;
+  phone: string;
+  location: string;
+  category_ids: string[];
+  logo_url: string | null;
+  status: string;
+  review_note: string | null;
+  created_at: string;
+}
+
 type Tab = "all" | "sellers" | "buyers" | "admins" | "pending" | "frozen" | "banned";
 
 export default function AdminSellers() {
@@ -37,6 +52,10 @@ export default function AdminSellers() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>("all");
+  const [applications, setApplications] = useState<SellerApplication[]>([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(true);
+  const [applicationNotes, setApplicationNotes] = useState<Record<string, string>>({});
+  const [reviewingApplicationId, setReviewingApplicationId] = useState<string | null>(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -70,11 +89,49 @@ export default function AdminSellers() {
     }
   };
 
+  const fetchApplications = async () => {
+    setApplicationsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("seller_applications" as any)
+        .select("id,applicant_id,business_name,business_description,phone,location,category_ids,logo_url,status,review_note,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      setApplications((data ?? []) as SellerApplication[]);
+      setApplicationNotes(Object.fromEntries(((data ?? []) as SellerApplication[]).map(application => [application.id, application.review_note ?? ""])));
+    } catch (error) {
+      logError(error, "admin_seller_applications");
+      toast({ title: "Could not load seller applications", description: getUserFacingErrorMessage(error, "load"), variant: "destructive" });
+    } finally {
+      setApplicationsLoading(false);
+    }
+  };
+
 
   useEffect(() => {
     fetchUsers();
+    fetchApplications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const reviewApplication = async (applicationId: string, status: string) => {
+    setReviewingApplicationId(applicationId);
+    try {
+      const { error } = await supabase.rpc("admin_review_seller_application" as any, {
+        _application_id: applicationId,
+        _status: status,
+        _review_note: applicationNotes[applicationId]?.trim() || null,
+      } as any);
+      if (error) throw error;
+      toast({ title: `Application ${status.replaceAll("_", " ")}` });
+      await Promise.all([fetchApplications(), fetchUsers()]);
+    } catch (error) {
+      logError(error, "admin_review_seller_application");
+      toast({ title: "Application update failed", description: getUserFacingErrorMessage(error, "save"), variant: "destructive" });
+    } finally {
+      setReviewingApplicationId(null);
+    }
+  };
 
 
   const updateAccount = async (userId: string, update: Partial<{ is_verified: boolean; is_frozen: boolean; is_banned: boolean; is_approved: boolean }>, title: string) => {
@@ -141,6 +198,8 @@ export default function AdminSellers() {
     return matchesSearch && matchesTab;
   });
 
+  const usersById = new Map(users.map(user => [user.user_id, user]));
+
   const tabs: { label: string; value: Tab; count: number }[] = [
     { label: "All Users", value: "all", count: users.length },
     { label: "Sellers", value: "sellers", count: users.filter(u => u.seller_capable).length },
@@ -177,6 +236,76 @@ export default function AdminSellers() {
             </button>
           ))}
         </div>
+      </AnimatedSection>
+
+      <AnimatedSection variant="fade-up" delay={90}>
+        <Card className="border-border/60">
+          <CardHeader>
+            <CardTitle className="font-display">Seller applications</CardTitle>
+            <p className="text-sm text-muted-foreground">Review business applications before seller listing tools are enabled.</p>
+          </CardHeader>
+          <CardContent>
+            {applicationsLoading ? (
+              <div className="py-8 text-center text-muted-foreground">Loading seller applications...</div>
+            ) : applications.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"><Store className="h-6 w-6 text-muted-foreground" /></div>
+                <p className="font-display font-semibold text-foreground">No seller applications yet</p>
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">Applications submitted through Sell on Tradibu will appear here with their real business details.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {applications.map(application => {
+                  const applicant = usersById.get(application.applicant_id);
+                  const isReviewing = reviewingApplicationId === application.id;
+                  return (
+                    <article key={application.id} className="rounded-2xl border border-border/70 bg-background p-4 shadow-sm">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-semibold text-foreground">{application.business_name}</h3>
+                            <Badge variant={application.status === "approved" ? "default" : application.status === "rejected" || application.status === "suspended" ? "destructive" : "secondary"}>
+                              {application.status.replaceAll("_", " ")}
+                            </Badge>
+                          </div>
+                          <p className="mt-1 break-all text-xs text-muted-foreground">{applicant?.full_name || "Applicant"} · {applicant?.email || application.applicant_id}</p>
+                        </div>
+                        <span className="shrink-0 text-xs text-muted-foreground">{new Date(application.created_at).toLocaleDateString()}</span>
+                      </div>
+
+                      <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                        <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Phone</p><p className="mt-1 text-foreground">{application.phone}</p></div>
+                        <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 text-foreground">{application.location}</p></div>
+                        <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Categories selected</p><p className="mt-1 text-foreground">{application.category_ids?.length || 0}</p></div>
+                      </div>
+                      <p className="mt-4 max-w-4xl whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{application.business_description}</p>
+
+                      <div className="mt-4 space-y-2">
+                        <label htmlFor={`application-note-${application.id}`} className="text-sm font-medium">Review note</label>
+                        <Textarea
+                          id={`application-note-${application.id}`}
+                          value={applicationNotes[application.id] ?? ""}
+                          onChange={event => setApplicationNotes(current => ({ ...current, [application.id]: event.target.value }))}
+                          maxLength={2000}
+                          placeholder="Add context for the seller or explain what needs changing."
+                          className="min-h-20"
+                        />
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap justify-end gap-2">
+                        <Button size="sm" variant="outline" disabled={isReviewing} onClick={() => reviewApplication(application.id, "under_review")}>Review</Button>
+                        <Button size="sm" variant="outline" disabled={isReviewing} onClick={() => reviewApplication(application.id, "more_info_required")}>Request information</Button>
+                        {application.status !== "approved" && <Button size="sm" disabled={isReviewing} onClick={() => reviewApplication(application.id, "approved")} className="bg-success text-success-foreground hover:bg-success/90">Approve</Button>}
+                        {application.status === "approved" && <Button size="sm" variant="outline" disabled={isReviewing} onClick={() => reviewApplication(application.id, "suspended")}>Suspend</Button>}
+                        {application.status !== "approved" && <Button size="sm" variant="destructive" disabled={isReviewing} onClick={() => reviewApplication(application.id, "rejected")}>Reject</Button>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </AnimatedSection>
 
       <AnimatedSection variant="fade-up" delay={100}>

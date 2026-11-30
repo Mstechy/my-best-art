@@ -37,6 +37,7 @@ const PrivacyPage = lazy(() => import("@/pages/legal/PrivacyPage"));
 const RefundPolicyPage = lazy(() => import("@/pages/legal/RefundPolicyPage"));
 const ContactPage = lazy(() => import("@/pages/legal/ContactPage"));
 const CollectionPage = lazy(() => import("@/pages/CollectionPage"));
+const SellOnTradibuPage = lazy(() => import("@/pages/SellOnTradibuPage"));
 
 // Admin pages (lazy loaded)
 const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
@@ -62,6 +63,7 @@ const SellerStore = lazy(() => import("@/pages/seller/SellerStore"));
 const SellerReviews = lazy(() => import("@/pages/seller/SellerReviews"));
 const SellerAnalytics = lazy(() => import("@/pages/seller/SellerAnalytics"));
 const SellerCollections = lazy(() => import("@/pages/seller/SellerCollections"));
+const SellerOnboarding = lazy(() => import("@/pages/seller/SellerOnboarding"));
 
 // Buyer pages (lazy loaded)
 const BuyerDashboard = lazy(() => import("@/pages/buyer/BuyerDashboard"));
@@ -156,6 +158,7 @@ function AppRoutes() {
           <Route path="/collections/:slug" element={<RouteSuspense><CollectionPage /></RouteSuspense>} />
           <Route path="/product/:id" element={<RouteSuspense><ProductDetailPage /></RouteSuspense>} />
           <Route path="/seller/:id" element={<RouteSuspense><SellerStorePage /></RouteSuspense>} />
+          <Route path="/sell-on-tradibu" element={<RouteSuspense><SellOnTradibuPage /></RouteSuspense>} />
           <Route path="/checkout" element={<RouteSuspense><CheckoutPage /></RouteSuspense>} />
           <Route path="/order-success/:id" element={<ProtectedRoute allowedRoles={["buyer"]}><RouteSuspense><OrderSuccessPage /></RouteSuspense></ProtectedRoute>} />
           <Route path="/auth/login" element={<RouteSuspense><LoginPage /></RouteSuspense>} />
@@ -185,6 +188,7 @@ function AppRoutes() {
           <Route path="/admin/orders" element={<AdminRoute><RouteSuspense><AdminOrders /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/pages" element={<AdminRoute><RouteSuspense><AdminPages /></RouteSuspense></AdminRoute>} />
           <Route path="/seller/dashboard" element={<SellerRoute><RouteSuspense><SellerDashboard /></RouteSuspense></SellerRoute>} />
+          <Route path="/seller/onboarding" element={<ProtectedRoute allowPendingSeller><RouteSuspense><SellerOnboarding /></RouteSuspense></ProtectedRoute>} />
           <Route path="/seller/products" element={<SellerRoute><RouteSuspense><SellerProducts /></RouteSuspense></SellerRoute>} />
           <Route path="/seller/store" element={<SellerRoute><RouteSuspense><SellerStore /></RouteSuspense></SellerRoute>} />
           <Route path="/seller/collections" element={<SellerRoute><RouteSuspense><SellerCollections /></RouteSuspense></SellerRoute>} />

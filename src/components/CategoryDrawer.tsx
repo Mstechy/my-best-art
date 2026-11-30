@@ -203,7 +203,7 @@ export default function CategoryDrawer({ open, onClose, categories, onSelectCate
             </Link>
           ) : (
             <Link
-              to="/auth/register"
+              to="/sell-on-tradibu"
               onClick={onClose}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#F6C75D] px-4 py-2.5 text-xs font-bold text-[#111111] transition-colors hover:bg-[#E8B84D]"
             >

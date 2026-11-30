@@ -19,6 +19,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirect");
+  const requestedRole = searchParams.get("role");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -39,6 +40,13 @@ export default function RegisterPage() {
       navigate(getPostLoginDestination(role, redirectTo), { replace: true });
     }
   }, [user, role, navigate, redirectTo]);
+
+  useEffect(() => {
+    if (requestedRole === "buyer" || requestedRole === "seller") {
+      setSelectedRole(requestedRole);
+      setShowForm(true);
+    }
+  }, [requestedRole]);
 
   const handleRoleSelect = (r: Role) => {
     setSelectedRole(r);
@@ -61,7 +69,10 @@ export default function RegisterPage() {
       toast.error(error);
     } else {
       toast.success(t("auth.accountCreated"));
-      navigate("/auth/login");
+      const loginPath = redirectTo
+        ? `/auth/login?redirect=${encodeURIComponent(redirectTo)}`
+        : "/auth/login";
+      navigate(loginPath);
     }
   };
 

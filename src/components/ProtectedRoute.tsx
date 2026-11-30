@@ -7,9 +7,10 @@ import { getSafeRedirect } from "@/lib/authRedirect";
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: ("admin" | "seller" | "buyer")[];
+  allowPendingSeller?: boolean;
 }
 
-export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+export default function ProtectedRoute({ children, allowedRoles, allowPendingSeller = false }: ProtectedRouteProps) {
   const { user, role, profile, loading, signOut } = useAuth();
   const location = useLocation();
   const requestedPath = getSafeRedirect(`${location.pathname}${location.search}${location.hash}`);
@@ -62,7 +63,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   }
 
   // Seller approval gate — unapproved sellers see a waiting page
-  if (role === "seller" && profile && !profile.is_approved) {
+  if (!allowPendingSeller && role === "seller" && profile && !profile.is_approved) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="max-w-md w-full text-center space-y-6">

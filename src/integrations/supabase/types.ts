@@ -1259,6 +1259,57 @@ export type Database = {
         }
         Relationships: []
       }
+      seller_applications: {
+        Row: {
+          applicant_id: string
+          business_description: string
+          business_name: string
+          category_ids: string[]
+          created_at: string
+          id: string
+          location: string
+          logo_url: string | null
+          phone: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          applicant_id: string
+          business_description: string
+          business_name: string
+          category_ids?: string[]
+          created_at?: string
+          id?: string
+          location: string
+          logo_url?: string | null
+          phone: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          applicant_id?: string
+          business_description?: string
+          business_name?: string
+          category_ids?: string[]
+          created_at?: string
+          id?: string
+          location?: string
+          logo_url?: string | null
+          phone?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seller_stores: {
         Row: {
           banner_url: string | null
@@ -1570,6 +1621,14 @@ export type Database = {
       }
     }
     Functions: {
+      admin_review_seller_application: {
+        Args: {
+          _application_id: string
+          _review_note?: string | null
+          _status: string
+        }
+        Returns: undefined
+      }
       place_marketplace_orders: {
         Args: { p_idempotency_key?: string | null; p_orders: Json; p_shipping_address: Json }
         Returns: string[]
@@ -1579,6 +1638,17 @@ export type Database = {
         Returns: string
       }
       admin_grant_seller: { Args: { _user_id: string }; Returns: undefined }
+      submit_seller_application: {
+        Args: {
+          _business_description: string
+          _business_name: string
+          _category_ids?: string[]
+          _location: string
+          _logo_url?: string | null
+          _phone: string
+        }
+        Returns: string
+      }
       admin_platform_counts: {
         Args: never
         Returns: {
