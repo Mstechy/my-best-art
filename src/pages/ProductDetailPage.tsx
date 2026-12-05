@@ -797,7 +797,7 @@ export default function ProductDetailPage() {
                   {/* The buy box follows the marketplace reading order: condition, title, proof, price, action. */}
                   <div className="flex items-center justify-between gap-3">
                     {product.condition ? (
-                      <span className="inline-flex rounded-md border border-[#E8E8E2] bg-[#F7F7F3] px-2 py-1 text-[10px] font-semibold capitalize text-[#5F5D55] dark:border-[#333333] dark:bg-[#1E1E1E] dark:text-[#D8D5C8]">
+                      <span className="inline-flex rounded-md border border-[#E8E8E2] bg-[#F7F7F3] px-2 py-1 text-[11px] font-semibold capitalize text-[#5F5D55] dark:border-[#333333] dark:bg-[#1E1E1E] dark:text-[#D8D5C8]">
                         {product.condition} condition
                       </span>
                    ) : <span aria-hidden="true" />}
@@ -806,7 +806,7 @@ export default function ProductDetailPage() {
                    </button>
                  </div>
                   <div className="mt-3 flex items-start">
-                    <h1 id="product-title" className={`min-w-0 flex-1 text-[1.05rem] font-semibold leading-[1.32] tracking-[-0.005em] text-[#171717] dark:text-[#FAF5F2] sm:text-[1.12rem] lg:text-[1.22rem] ${!titleExpanded ? "line-clamp-3" : ""}`}>{product.title || "Untitled product"}</h1>
+                    <h1 id="product-title" className={`min-w-0 flex-1 text-[1.25rem] font-semibold leading-[1.28] tracking-[-0.015em] text-[#171717] dark:text-[#FAF5F2] sm:text-[1.4rem] lg:text-[1.6rem] ${!titleExpanded ? "line-clamp-3" : ""}`}>{product.title || "Untitled product"}</h1>
                   </div>
                  {(product.title ?? "").length > 90 && (
                    <button type="button" onClick={() => setTitleExpanded(e => !e)} className="mt-1 text-xs font-semibold text-[#111111] underline dark:text-[#FAF5F2]">
@@ -816,7 +816,7 @@ export default function ProductDetailPage() {
 
                  {/* Only show facts the marketplace has actually earned. */}
                  {(seller?.full_name || seller?.is_verified || product.review_count > 0 || (product.show_sold_count !== false && soldCount > 0)) && (
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#6E6C64] dark:text-[#A0A0A0]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6E6C64] dark:text-[#A0A0A0] sm:text-xs">
                       {seller?.full_name && <span>Sold by <span className="font-semibold text-[#111111] dark:text-[#FAF5F2]">{seller.full_name}</span></span>}
                      {seller?.is_verified && (
                        <span className="flex items-center gap-1 font-semibold text-[#16803C] dark:text-[#5EE38B]"><CheckCircle2 className="h-3.5 w-3.5" />Verified seller</span>
@@ -833,7 +833,7 @@ export default function ProductDetailPage() {
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#77746A] dark:text-[#B7B3A7]">{hasProductVariants && !selectedVariant ? "Starting price" : "Price"}</p>
                         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <span className="text-[1.3rem] font-bold leading-none tracking-[-0.02em] text-[#111111] dark:text-[#FAF5F2] sm:text-[1.4rem] lg:text-[1.5rem]">{hasProductVariants && !selectedVariant ? `From ${formatPrice(startingVariantPrice ?? purchasablePrice)}` : formatPrice(purchasablePrice)}</span>
+                          <span className="text-[1.65rem] font-bold leading-none tracking-[-0.03em] text-[#111111] dark:text-[#FAF5F2] sm:text-[1.8rem] lg:text-[2rem]">{hasProductVariants && !selectedVariant ? `From ${formatPrice(startingVariantPrice ?? purchasablePrice)}` : formatPrice(purchasablePrice)}</span>
                           {product.compare_at_price && product.compare_at_price > product.price && !hasProductVariants && (
                             <>
                               <span className="text-xs font-medium text-[#77746A] line-through dark:text-[#B7B3A7]">{formatPrice(product.compare_at_price)}</span>
