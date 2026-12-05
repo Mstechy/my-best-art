@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AttachmentLightbox from "./AttachmentLightbox";
 import ProductImage from "@/components/product/ProductImage";
 import { useCurrency } from "@/hooks/useCurrency";
+import { getProductPath } from "@/lib/productUrls";
 
 const PRODUCT_REF_RE = /\[product:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/i;
 const ORDER_REF_RE = /\[order:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/i;
@@ -66,6 +67,7 @@ export function extractProductRef(content: string): ParsedRef {
 
 interface MiniProduct {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   image_url: string | null;
@@ -91,7 +93,7 @@ export default function ProductRefCard({ productId, orderId, offerPrice, attachm
     let active = true;
     supabase
       .from("products")
-      .select("id, title, price, product_images(image_url, is_primary)")
+      .select("id, seo_slug, title, price, product_images(image_url, is_primary)")
       .eq("id", productId)
       .maybeSingle()
       .then(({ data }) => {
@@ -99,7 +101,7 @@ export default function ProductRefCard({ productId, orderId, offerPrice, attachm
         if (!data) { cache.set(productId, null); setProduct(null); return; }
         const imgs = (data as any).product_images || [];
         const primary = imgs.find((i: any) => i.is_primary) || imgs[0];
-        const mini: MiniProduct = { id: data.id, title: (data as any).title, price: Number((data as any).price), image_url: primary?.image_url ?? null };
+        const mini: MiniProduct = { id: data.id, seo_slug: (data as any).seo_slug, title: (data as any).title, price: Number((data as any).price), image_url: primary?.image_url ?? null };
         cache.set(productId, mini);
         setProduct(mini);
       });
@@ -111,7 +113,7 @@ export default function ProductRefCard({ productId, orderId, offerPrice, attachm
   return (
     <div className="space-y-2 mb-2">
       {productId && product && (
-        <Link to={`/product/${product.id}`} className="block rounded-lg border border-border bg-card overflow-hidden hover:bg-muted/40 transition-colors">
+        <Link to={getProductPath(product)} className="block rounded-lg border border-border bg-card overflow-hidden hover:bg-muted/40 transition-colors">
           <div className="flex items-center gap-3 p-2">
             <div className="h-12 w-12 rounded-md bg-muted overflow-hidden shrink-0 flex items-center justify-center">
               {product.image_url ? (

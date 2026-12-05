@@ -11,6 +11,7 @@ import { resolveCollectionProducts, trackCollectionView } from "@/lib/collection
 import StarRating from "@/components/ui/StarRating";
 import { useSEO } from "@/hooks/useSEO";
 import { buildCollectionSeo } from "@/lib/pageSeo";
+import { getProductPath } from "@/lib/productUrls";
 
 type CollectionData = {
   id: string;
@@ -31,6 +32,7 @@ type CollectionData = {
 
 type Product = {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   compare_at_price: number | null;
@@ -97,7 +99,7 @@ export default function CollectionPage() {
     if (productIds.length > 0) {
       const { data: productsData } = await (supabase as any)
         .from("products")
-        .select("id,title,price,compare_at_price,currency,created_at,average_rating,review_count,brand,stock_quantity,product_images(image_url,is_primary)")
+        .select("id,seo_slug,title,price,compare_at_price,currency,created_at,average_rating,review_count,brand,stock_quantity,product_images(image_url,is_primary)")
         .in("id", productIds)
         .eq("status", "active")
         .eq("is_approved", true);
@@ -348,7 +350,7 @@ export default function CollectionPage() {
 
                 return (
                   <Link
-                    to={`/product/${product.id}`}
+                    to={getProductPath(product)}
                     key={product.id}
                     className="group overflow-hidden rounded-xl border bg-card transition hover:-translate-y-0.5 hover:shadow-md"
                   >
@@ -421,7 +423,7 @@ export default function CollectionPage() {
 
                 return (
                   <Link
-                    to={`/product/${product.id}`}
+                    to={getProductPath(product)}
                     key={product.id}
                     className="group flex items-center gap-4 rounded-xl border bg-card p-3 transition hover:shadow-md"
                   >

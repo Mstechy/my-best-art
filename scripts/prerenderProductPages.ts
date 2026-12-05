@@ -71,13 +71,20 @@ function readConfig(mode: string, root: string): { url?: string; key?: string } 
 }
 
 async function fetchProducts(url: string, key: string): Promise<ProductRow[]> {
-  const query = `select=${encodeURIComponent(SELECT_COLUMNS)}&status=eq.active&is_approved=eq.true&order=updated_at.desc`;
-  const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/products?${query}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
-  if (!response.ok) throw new Error(`Supabase responded ${response.status}`);
-  const rows: unknown = await response.json();
-  return Array.isArray(rows) ? (rows as ProductRow[]) : [];
+  const products: ProductRow[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const query = `select=${encodeURIComponent(SELECT_COLUMNS)}&status=eq.active&is_approved=eq.true&order=updated_at.desc&limit=${pageSize}&offset=${from}`;
+    const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/products?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) throw new Error(`Supabase responded ${response.status}`);
+    const rows: unknown = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Supabase returned a non-array product response");
+    products.push(...(rows as ProductRow[]));
+    if (rows.length < pageSize) break;
+  }
+  return products;
 }
 
 function pickImage(images: ProductImageRow[] | null): string | null {

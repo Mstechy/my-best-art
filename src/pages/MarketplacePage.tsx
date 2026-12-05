@@ -34,11 +34,13 @@ import { dedupeProducts, filterProductsByCategory, getCategoryTreeIds, isMarketp
 import { getProductListingMeta } from "@/lib/productListingPresentation";
 import { buildMarketplaceDiscoveryHref, buildMarketplaceDiscoveryShortcuts } from "@/lib/marketplaceDiscovery";
 import { toast } from "sonner";
+import { getProductPath } from "@/lib/productUrls";
 
 type SellerProfilePublic = Database["public"]["Views"]["seller_profiles_public"]["Row"];
 
 interface Product {
   id: string;
+  seo_slug?: string | null;
   title: string;
   description: string | null;
   price: number;
@@ -627,7 +629,7 @@ export default function MarketplacePage() {
   const handleAddToCart = (product: Product) => {
     if (product.variants && (product.variants.sizes?.length || product.variants.colors?.length || product.variants.categoryAttributes)) {
       toast.info("Choose your options on the product page first.");
-      navigate(`/product/${product.id}`);
+      navigate(getProductPath(product));
       return;
     }
     trackProductDiscovery(product.id, "add_to_cart");
@@ -654,7 +656,7 @@ export default function MarketplacePage() {
   const handleBuyNow = (product: Product) => {
     if (product.variants && (product.variants.sizes?.length || product.variants.colors?.length || product.variants.categoryAttributes)) {
       toast.info("Choose your options on the product page first.");
-      navigate(`/product/${product.id}`);
+      navigate(getProductPath(product));
       return;
     }
     // The discovery-event schema records purchase intent as a click. Its

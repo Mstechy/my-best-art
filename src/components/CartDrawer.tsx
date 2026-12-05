@@ -6,9 +6,11 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getProductPath } from "@/lib/productUrls";
 
 interface RecommendedItem {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   image_url: string | null;
@@ -26,7 +28,7 @@ export default function CartDrawer() {
     const loadRecommended = async () => {
       const { data } = await supabase
         .from("products")
-        .select("id,title,price,product_images(image_url)")
+        .select("id,seo_slug,title,price,product_images(image_url)")
         .eq("status", "active")
         .gt("stock_quantity", 0)
         .neq("seller_id", user?.id ?? "")
@@ -35,6 +37,7 @@ export default function CartDrawer() {
       if (cancelled) return;
       setRecommended((data || []).map(p => ({
         id: p.id,
+        seo_slug: (p as any).seo_slug,
         title: p.title,
         price: p.price,
         image_url: (p.product_images?.[0] as any)?.image_url ?? null,
@@ -79,7 +82,7 @@ export default function CartDrawer() {
                   {recommended.map(p => (
                     <Link
                       key={p.id}
-                      to={`/product/${p.id}`}
+                      to={getProductPath(p)}
                       onClick={() => setIsOpen(false)}
                       className="shrink-0 w-32 rounded-2xl border border-[#F2F3F5] dark:border-[#1E1E1E] bg-[#FAFAFA] dark:bg-[#1A1A1A] overflow-hidden hover:shadow-md transition-shadow"
                     >

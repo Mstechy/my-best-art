@@ -12,6 +12,11 @@ describe("product detail media contract", () => {
     expect(PRODUCT_DETAIL_COLUMNS).toContain("product_images(id,image_url,is_primary,sort_order,alt)");
   });
 
+  it("selects the public SEO slug and custom meta description", () => {
+    expect(PRODUCT_DETAIL_COLUMNS).toContain("seo_slug");
+    expect(PRODUCT_DETAIL_COLUMNS).toContain("meta_description");
+  });
+
   it("preserves uploaded description image metadata during normalization", () => {
     const product = normalizeProduct({
       id: "product-1",

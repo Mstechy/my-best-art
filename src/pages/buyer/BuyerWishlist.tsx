@@ -10,6 +10,7 @@ import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import ProductImage from "@/components/product/ProductImage";
 import { useCurrency } from "@/hooks/useCurrency";
+import { getProductPath } from "@/lib/productUrls";
 
 interface WishlistItem {
   id: string;
@@ -18,6 +19,7 @@ interface WishlistItem {
   is_public: boolean;
   product: {
     id: string;
+    seo_slug?: string | null;
     title: string;
     price: number;
     compare_at_price: number | null;
@@ -50,7 +52,7 @@ export default function BuyerWishlist() {
     if (!user) return;
     const { data } = await supabase
       .from("wishlists" as any)
-      .select("id, product_id, created_at, is_public, product:products(id, title, price, compare_at_price, stock_quantity, seller_id, status, category_id, product_images(image_url, is_primary))")
+      .select("id, product_id, created_at, is_public, product:products(id, seo_slug, title, price, compare_at_price, stock_quantity, seller_id, status, category_id, product_images(image_url, is_primary))")
       .eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
     if (data) {
       const list = data as any as WishlistItem[];
@@ -118,7 +120,7 @@ export default function BuyerWishlist() {
     const outOfStock = item.product.stock_quantity === 0;
     return (
       <div key={item.id} className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] overflow-hidden group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-        <Link to={`/product/${item.product.id}`}>
+        <Link to={getProductPath(item.product)}>
           <div className="aspect-square bg-[#F2F3F5] dark:bg-[#111111] relative overflow-hidden">
             {img
               ? <ProductImage src={img.image_url} alt={item.product.title} className="group-hover:scale-105" loading="lazy" />
@@ -137,7 +139,7 @@ export default function BuyerWishlist() {
           </div>
         </Link>
         <div className="p-4">
-          <Link to={`/product/${item.product.id}`}>
+          <Link to={getProductPath(item.product)}>
             <p className="text-xs font-bold text-[#111111] dark:text-[#FAF5F2] truncate leading-snug group-hover:opacity-70 transition-opacity">{item.product.title}</p>
           </Link>
           <div className="flex items-center gap-2 mt-1.5">

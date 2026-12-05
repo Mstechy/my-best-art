@@ -7,9 +7,11 @@ import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { useCurrency } from "@/hooks/useCurrency";
 import { supabaseKeys, useSupabaseQuery } from "@/hooks/useSupabaseQuery";
+import { getProductPath } from "@/lib/productUrls";
 
 interface RecItem {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   compare_at_price: number | null;
@@ -36,7 +38,7 @@ export default function RecommendedProducts({ productId, categoryId }: { product
     async () => {
       let q = supabase
       .from("products")
-      .select("id, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name), product_images(image_url, is_primary)")
+      .select("id, seo_slug, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name), product_images(image_url, is_primary)")
       .eq("status", "active")
       .eq("is_approved", true)
       .neq("id", productId)
@@ -89,7 +91,7 @@ export default function RecommendedProducts({ productId, categoryId }: { product
           const img = p.product_images?.find(i => i.is_primary) || p.product_images?.[0];
           return (
             <div key={p.id} className="group relative min-w-[164px] max-w-[164px] snap-start overflow-hidden rounded-xl border border-[#E8E8E8] bg-white transition-shadow hover:shadow-md dark:border-[#222222] dark:bg-[#1A1A1A] sm:min-w-[192px] sm:max-w-[192px]">
-              <Link to={`/product/${p.id}`} className="block">
+              <Link to={getProductPath(p)} className="block">
                 <div className="aspect-square bg-[#F2F3F5] dark:bg-[#111111] relative">
                   {img ? (
                     <ProductImage src={img.image_url} alt={p.title} className="w-full h-full object-cover" loading="lazy" />
@@ -99,7 +101,7 @@ export default function RecommendedProducts({ productId, categoryId }: { product
                 </div>
               </Link>
               <div className="space-y-1.5 p-2">
-                <Link to={`/product/${p.id}`} className="block">
+                <Link to={getProductPath(p)} className="block">
                   <div className="line-clamp-2 text-xs font-medium leading-4 text-[#333333] dark:text-[#D7D7D7]">{p.title}</div>
                 </Link>
                 <div className="flex items-start justify-between gap-2">
@@ -131,7 +133,7 @@ export default function RecommendedProducts({ productId, categoryId }: { product
                     <ShoppingCart className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <Link to={`/product/${p.id}`} className="block">
+                <Link to={getProductPath(p)} className="block">
                   {p.review_count > 0 && <div className="flex items-center gap-1 pt-1">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map(s => (

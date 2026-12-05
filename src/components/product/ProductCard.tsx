@@ -9,9 +9,11 @@ import PriceDisplay from "@/components/product/PriceDisplay";
 import { BrandCard } from "@/components/ui/BrandCard";
 import { cn } from "@/lib/utils";
 import { observeProductImpression } from "@/lib/productImpressionObserver";
+import { getProductPath } from "@/lib/productUrls";
 
 export type ProductCardProduct = {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   compareAtPrice?: number | null;
@@ -200,7 +202,7 @@ export function ProductCard({
               (wishlist, buy, cart) sit above it with `z-10`, because a <button>
               nested inside an <a> is invalid and unreachable by keyboard. */}
           <Link
-            to={`/product/${product.id}`}
+            to={getProductPath(product)}
             onClick={onProductClick}
             className="block rounded-md outline-none after:absolute after:inset-0 after:z-0 after:rounded-card after:bg-transparent after:content-[''] hover:after:bg-foreground/[0.03] active:after:bg-foreground/[0.07] focus-visible:after:ring-2 focus-visible:after:ring-primary"
           >

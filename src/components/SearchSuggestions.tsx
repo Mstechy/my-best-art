@@ -1,9 +1,11 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { getProductPath } from "@/lib/productUrls";
 
 interface SearchSuggestionsProps {
   products: Array<{
     id: string;
+    seo_slug?: string | null;
     title: string;
     price: number;
     product_images?: { image_url: string }[];
@@ -26,7 +28,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({ products }) => {
           return (
             <Link
               key={product.id}
-              to={`/product/${product.id}`}
+              to={getProductPath(product)}
               className="flex items-center gap-2 rounded-lg border border-[#E8E8E8] dark:border-[#222222] bg-white dark:bg-[#1E1E1E] p-2 hover:border-[#888880] dark:hover:border-[#555555] transition-colors"
             >
               <div className="h-8 w-8 shrink-0 rounded-md bg-[#F5F5F5] dark:bg-[#1E1E1E] overflow-hidden border border-[#E8E8E8] dark:border-[#222222]">

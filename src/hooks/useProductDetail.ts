@@ -77,7 +77,8 @@ export const PRODUCT_DETAIL_COLUMNS = [
   "id", "title", "description", "price", "compare_at_price", "currency", "stock_quantity",
   "seller_id", "category_id", "brand", "gtin", "mpn", "weight", "dimensions", "material",
   "color", "condition", "warranty", "warranty_period", "shipping_info", "ships_to",
-  "key_features", "tags", "average_rating", "review_count", "show_sold_count", "variants",
+  "key_features", "tags", "average_rating", "review_count", "show_sold_count", "seo_slug",
+  "meta_description", "variants",
   "description_images", "product_images(id,image_url,is_primary,sort_order,alt)",
 ].join(",");
 

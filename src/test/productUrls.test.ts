@@ -11,4 +11,10 @@ describe("product URLs", () => {
     expect(getProductPath({ id: "p1", seo_slug: null })).toBe("/product/p1");
     expect(getProductUrl({ id: "p1", seo_slug: null })).toBe("https://www.tradibu.com/product/p1");
   });
+
+  it("keeps legacy UUID paths compatible through the shared resolver", () => {
+    const uuid = "80dd1831-b0a1-4399-8bd8-5ccaed47cdb9";
+    expect(getProductPath({ id: uuid, seo_slug: "apple-iphone-15-pro-max-256gb" }))
+      .toBe("/product/apple-iphone-15-pro-max-256gb");
+  });
 });

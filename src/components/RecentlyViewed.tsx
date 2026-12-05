@@ -7,9 +7,11 @@ import ProductImage from "@/components/product/ProductImage";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { supabaseKeys, useSupabaseQuery } from "@/hooks/useSupabaseQuery";
+import { getProductPath } from "@/lib/productUrls";
 
 interface Item {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   compare_at_price: number | null;
@@ -33,7 +35,7 @@ export default function RecentlyViewed({ excludeId }: { excludeId?: string }) {
       if (filteredIds.length === 0) return [];
       const { data, error } = await supabase
       .from("products")
-      .select("id, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name), product_images(image_url, is_primary)")
+      .select("id, seo_slug, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name), product_images(image_url, is_primary)")
       .in("id", filteredIds)
       .eq("status", "active")
       .eq("is_approved", true);
@@ -57,7 +59,7 @@ export default function RecentlyViewed({ excludeId }: { excludeId?: string }) {
           return (
             <div key={p.id} className="shrink-0 w-40 sm:w-44 snap-start group relative bg-white dark:bg-[#1A1A1A] rounded-xl overflow-hidden hover:shadow-md transition-shadow border border-[#E8E8E8] dark:border-[#222222]">
               <Link
-                to={`/product/${p.id}`}
+                to={getProductPath(p)}
                 className="block"
                 aria-label={`View ${p.title}`}
               >
@@ -71,7 +73,7 @@ export default function RecentlyViewed({ excludeId }: { excludeId?: string }) {
               </Link>
               
               <div className="p-2 space-y-1.5">
-                <Link to={`/product/${p.id}`} className="block">
+                <Link to={getProductPath(p)} className="block">
                   <div className="text-xs text-[#666666] dark:text-[#A0A0A0] truncate">{p.title}</div>
                 </Link>
                 
@@ -105,7 +107,7 @@ export default function RecentlyViewed({ excludeId }: { excludeId?: string }) {
                   </button>
                 </div>
                 
-                <Link to={`/product/${p.id}`} className="block">
+                <Link to={getProductPath(p)} className="block">
                   {p.categories?.name && <div className="text-[10px] truncate text-[#6E6C64]">{p.categories.name}</div>}
                   {p.review_count > 0 && <div className="flex items-center gap-1 pt-1">
                     <div className="flex items-center gap-0.5">

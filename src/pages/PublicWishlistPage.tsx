@@ -7,10 +7,12 @@ import { Heart, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ProductImage from "@/components/product/ProductImage";
 import { useCurrency } from "@/hooks/useCurrency";
+import { getProductPath } from "@/lib/productUrls";
 
 interface Item {
   product: {
     id: string;
+    seo_slug?: string | null;
     title: string;
     price: number;
     compare_at_price: number | null;
@@ -30,7 +32,7 @@ export default function PublicWishlistPage() {
     (async () => {
       const [w, p] = await Promise.all([
         supabase.from("wishlists" as any)
-          .select("product:products(id, title, price, compare_at_price, product_images(image_url, is_primary))")
+          .select("product:products(id, seo_slug, title, price, compare_at_price, product_images(image_url, is_primary))")
           .eq("user_id", userId).eq("is_public", true),
         supabase.from("profiles").select("full_name").eq("user_id", userId).maybeSingle(),
       ]);
@@ -65,7 +67,7 @@ export default function PublicWishlistPage() {
               const discount = product.compare_at_price && product.compare_at_price > product.price
                 ? Math.round((1 - product.price / product.compare_at_price) * 100) : null;
               return (
-                <Link key={product.id} to={`/product/${product.id}`} className="group">
+                <Link key={product.id} to={getProductPath(product)} className="group">
                   <div className="aspect-square rounded-lg bg-muted overflow-hidden border border-border/60 relative">
                     {img ? (
                       <ProductImage src={img.image_url} alt={product.title} className="group-hover:scale-105" loading="lazy" />

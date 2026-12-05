@@ -15,6 +15,7 @@ import { useResolvedPolicies } from "@/hooks/useResolvedPolicies";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useSEO } from "@/hooks/useSEO";
 import { buildSellerSeo } from "@/lib/pageSeo";
+import { getProductPath } from "@/lib/productUrls";
 
 interface SellerProfile {
   user_id: string;
@@ -35,6 +36,7 @@ interface StoreProfile {
 
 interface Product {
   id: string;
+  seo_slug?: string | null;
   title: string;
   price: number;
   compare_at_price: number | null;
@@ -79,7 +81,7 @@ export default function SellerStorePage() {
       const [sellerRes, fallbackSellerRes, productsRes, storeRes, collectionsRes] = await Promise.all([
         (supabase as any).from("seller_profiles_public").select("*").eq("user_id", id).single(),
         supabase.from("profiles").select("user_id, full_name, avatar_url, country, is_verified, created_at").eq("user_id", id).maybeSingle(),
-        supabase.from("products").select("id, title, price, compare_at_price, average_rating, review_count, created_at, product_images(*)").eq("seller_id", id).eq("status", "active").eq("is_approved", true).order("created_at", { ascending: false }),
+        supabase.from("products").select("id, seo_slug, title, price, compare_at_price, average_rating, review_count, created_at, product_images(*)").eq("seller_id", id).eq("status", "active").eq("is_approved", true).order("created_at", { ascending: false }),
         supabase.from("seller_stores").select("banner_url, logo_url, bio, return_policy, shipping_policy").eq("seller_id", id).maybeSingle(),
         (supabase.from("marketplace_collections") as any).select("id,title,slug,description,image_url").eq("seller_id", id).eq("status", "active").order("sort_order"),
       ]);
@@ -227,7 +229,7 @@ export default function SellerStorePage() {
               const discount = product.compare_at_price && product.compare_at_price > product.price
                 ? Math.round((1 - product.price / product.compare_at_price) * 100) : null;
               return (
-                <Link key={product.id} to={`/product/${product.id}`} className="group">
+                <Link key={product.id} to={getProductPath(product)} className="group">
                   <div className="rounded-xl border border-border/60 bg-card overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5">
                     <div className="aspect-square bg-muted relative">
                       {img ? (
