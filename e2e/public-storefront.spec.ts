@@ -49,7 +49,11 @@ for (const viewport of viewports) {
     expect(departmentResponse?.status(), "department should return a document").toBeLessThan(400);
     await expect(page.locator("main:visible")).toHaveCount(1, { timeout: 30_000 });
     await expect(page.locator("main:visible h1")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("button", { name: /Filters/i })).toBeVisible();
+    if (viewport.width >= 1024) {
+      await expect(page.getByRole("region", { name: "Refine products" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("button", { name: /Filters/i })).toBeVisible();
+    }
 
     const productLink = page.locator('main:visible a[href^="/product/"]').first();
     await expect(productLink).toBeVisible({ timeout: 30_000 });

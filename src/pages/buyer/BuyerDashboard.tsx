@@ -234,7 +234,7 @@ export default function BuyerDashboard() {
           <AnimatedSection variant="fade-up" delay={200}>
             <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5">
               <p className="text-xs font-bold text-[#111111] dark:text-[#FAF5F2] mb-4">Quick Navigation</p>
-              <div className="grid gap-2 grid-cols-3">
+              <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
                 {quickActions.map(action => (
                   <Link key={action.label} to={action.href}>
                     <div className="flex flex-col items-start gap-2 p-3 rounded-xl border border-[#F2F3F5] dark:border-[#1E1E1E] bg-[#FAFAFA] dark:bg-[#111111] hover:border-[#3B82F6] hover:shadow-sm hover:-translate-y-0.5 transition-all duration-150 cursor-pointer">
@@ -242,8 +242,8 @@ export default function BuyerDashboard() {
                         <action.icon className="h-3.5 w-3.5 text-white dark:text-[#111111]" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold text-[#111111] dark:text-[#FAF5F2] leading-tight">{action.label}</p>
-                        <p className="text-[8px] text-[#6E6C64] dark:text-[#A0A0A0] leading-tight mt-0.5">{action.desc}</p>
+                        <p className="text-xs font-bold text-[#111111] dark:text-[#FAF5F2] leading-tight">{action.label}</p>
+                        <p className="text-[11px] text-[#6E6C64] dark:text-[#A0A0A0] leading-tight mt-0.5">{action.desc}</p>
                       </div>
                     </div>
                   </Link>

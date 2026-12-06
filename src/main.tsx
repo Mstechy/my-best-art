@@ -4,8 +4,15 @@ import App from "./App.tsx";
 import "./index.css";
 import "@/lib/i18n/config";
 import { applyTheme, getPreferredTheme } from "@/lib/theme";
+import { shouldReloadAfterVitePreloadError } from "@/lib/vitePreloadRecovery";
 
 applyTheme(getPreferredTheme());
+
+window.addEventListener("vite:preloadError", (event) => {
+  if (!shouldReloadAfterVitePreloadError(sessionStorage, Date.now())) return;
+  event.preventDefault();
+  window.location.reload();
+});
 
 // Start Core Web Vitals collection straight away. These observers are a couple of
 // kilobytes and report nothing until Sentry registers a sink, so they cost the LCP
