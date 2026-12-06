@@ -14,6 +14,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useSearchParams } from "react-router-dom";
 import { trackVerifiedPurchase } from "@/lib/marketingAnalytics";
 import { ANALYTICS_CONSENT_CHANGED } from "@/lib/analyticsConsent";
+import { resolvePaymentReturnState, type PaymentReturnState } from "@/lib/paymentReturnState";
 
 interface OrderItem {
   id: string;
@@ -33,6 +34,7 @@ interface Order {
   seller_id: string;
   seller_name: string;
   tracking_number: string | null;
+  payment_status: string | null;
   items: OrderItem[];
 }
 
@@ -54,6 +56,45 @@ const STATUS_META: Record<string, { icon: React.ElementType; iconColor: string; 
   delivered:  { icon: CheckCircle2, iconColor: "text-emerald-500",                  label: "Delivered",             desc: "Your order has arrived. Enjoy your purchase!" },
   cancelled:  { icon: XCircle,      iconColor: "text-red-400",                      label: "Cancelled",             desc: "This order was cancelled and will not be fulfilled." },
   disputed:   { icon: Flag,         iconColor: "text-red-400",                      label: "Under Dispute",         desc: "A dispute has been raised for this order." },
+};
+
+const PAYMENT_RETURN_COPY: Record<PaymentReturnState, { title: string; description: string }> = {
+  checking: {
+    title: "Checking payment",
+    description: "We are waiting for secure payment confirmation. This is not a paid-order confirmation yet.",
+  },
+  "load-error": {
+    title: "Payment status unavailable",
+    description: "We could not load the latest payment status. Refresh to check again before taking further action.",
+  },
+  "not-found": {
+    title: "Payment record not found",
+    description: "No order was found for this payment reference. Check your orders before attempting another payment.",
+  },
+  paid: {
+    title: "Payment confirmed",
+    description: "Your payment is confirmed. Your seller can now prepare your order.",
+  },
+  awaiting: {
+    title: "Waiting for payment confirmation",
+    description: "If you just completed Paystack, refresh in a moment. Your order is not marked paid until confirmation arrives.",
+  },
+  failed: {
+    title: "Payment not completed",
+    description: "We have not confirmed this payment. If your account was charged, contact support before trying again.",
+  },
+  "refund-required": {
+    title: "Payment needs assistance",
+    description: "Payment was received, but the order could not be fulfilled automatically. Contact support for help.",
+  },
+  refunded: {
+    title: "Payment refunded",
+    description: "The payment for this order has been refunded.",
+  },
+  mixed: {
+    title: "Payment status needs attention",
+    description: "These orders have different payment states. Refresh to check again or contact support before taking action.",
+  },
 };
 
 export default function BuyerOrders() {
@@ -177,7 +218,8 @@ export default function BuyerOrders() {
         id: o.id, status: o.status, total_amount: o.total_amount, currency: o.currency,
         created_at: o.created_at, seller_id: o.seller_id,
         seller_name: sellerMap[o.seller_id] || "Seller details unavailable",
-        tracking_number: o.tracking_number, items: itemsByOrder[o.id] || [],
+        tracking_number: o.tracking_number, payment_status: o.payment_status,
+        items: itemsByOrder[o.id] || [],
       })));
 
       const { data: reviews, error: reviewsError } = await supabase.from("reviews").select("product_id").eq("buyer_id", user.id);
@@ -268,6 +310,9 @@ export default function BuyerOrders() {
 
   const tabs: Tab[] = ["all", "pending", "processing", "shipped", "delivered", "cancelled"];
   const cancelReasons = ["Changed my mind", "Found a better price", "Ordered by mistake", "Shipping takes too long", "Other"];
+  const paymentReturnState = paymentReference
+    ? resolvePaymentReturnState(orders.map((order) => order.payment_status), loading, loadError)
+    : null;
 
   return (
     <div className="space-y-6 max-w-[1280px]">
@@ -324,7 +369,7 @@ export default function BuyerOrders() {
       })()}
 
       {/* Search */}
-      {loadError && (
+      {loadError && !paymentReference && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F3D7A6] bg-[#FFF8E8] px-4 py-3 text-xs text-[#7C4A03] dark:border-[#5B421B] dark:bg-[#2A2111] dark:text-[#F8D48A]" role="alert">
           <span>We could not load the latest order information. Your orders have not been changed.</span>
           <button type="button" onClick={() => void fetchOrders()} className="min-h-10 rounded-full border border-current px-4 font-semibold transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C75D] dark:hover:bg-white/5">Try again</button>
@@ -333,6 +378,48 @@ export default function BuyerOrders() {
       {loadWarning && !loadError && (
         <div className="rounded-xl border border-[#E8E8E8] bg-white px-4 py-3 text-xs text-[#6E6C64] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#A0A0A0]" role="status">
           Some seller or product details are temporarily unavailable. Your order status and totals are still shown from the latest successful order data.
+        </div>
+      )}
+      {paymentReturnState && (
+        <div
+          className={`rounded-xl border px-4 py-3 ${
+            paymentReturnState === "paid" || paymentReturnState === "refunded"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-100"
+              : paymentReturnState === "checking" || paymentReturnState === "awaiting"
+                ? "border-[#F6C75D]/40 bg-[#F6C75D]/10 text-[#5C3A00] dark:text-[#F6C75D]"
+                : "border-red-200 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-100"
+          }`}
+          role={paymentReturnState === "paid" || paymentReturnState === "awaiting" || paymentReturnState === "checking" || paymentReturnState === "refunded" ? "status" : "alert"}
+          aria-live="polite"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              {paymentReturnState === "paid" || paymentReturnState === "refunded"
+                ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                : paymentReturnState === "checking" || paymentReturnState === "awaiting"
+                  ? <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  : <Flag className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+              <div>
+                <p className="text-sm font-semibold">{PAYMENT_RETURN_COPY[paymentReturnState].title}</p>
+                <p className="mt-1 text-xs opacity-85">{PAYMENT_RETURN_COPY[paymentReturnState].description}</p>
+              </div>
+            </div>
+            {(paymentReturnState === "checking" || paymentReturnState === "awaiting" || paymentReturnState === "load-error" || paymentReturnState === "mixed") && (
+              <button
+                type="button"
+                onClick={fetchOrders}
+                disabled={loading}
+                className="shrink-0 rounded-full border border-current px-4 py-2 text-xs font-semibold disabled:opacity-50"
+              >
+                {loading ? "Refreshing..." : "Refresh status"}
+              </button>
+            )}
+            {(paymentReturnState === "failed" || paymentReturnState === "refund-required" || paymentReturnState === "mixed" || paymentReturnState === "not-found") && (
+              <Link to="/contact" className="shrink-0 text-xs font-semibold underline underline-offset-2">
+                Contact support
+              </Link>
+            )}
+          </div>
         </div>
       )}
 
@@ -404,7 +491,17 @@ export default function BuyerOrders() {
           <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
             {filtered.map(order => {
               const s = STATUS_STYLE[order.status] ?? { bg: "bg-[#F2F3F5]", text: "text-[#6E6C64]", label: order.status };
-              const meta = STATUS_META[order.status] ?? { icon: Package, iconColor: "text-[#6E6C64]", label: order.status, desc: "" };
+              const isAwaitingPayment = order.status === "pending" && order.payment_status !== "paid";
+              const meta = isAwaitingPayment
+                ? {
+                    icon: order.payment_status === "failed" ? XCircle : Clock,
+                    iconColor: order.payment_status === "failed" ? "text-red-500" : "text-[#F6C75D]",
+                    label: order.payment_status === "failed" ? "Payment not completed" : "Awaiting payment",
+                    desc: order.payment_status === "failed"
+                      ? "Payment has not been confirmed. Contact support if you were charged."
+                      : "The order will be prepared after payment is confirmed.",
+                  }
+                : STATUS_META[order.status] ?? { icon: Package, iconColor: "text-[#6E6C64]", label: order.status, desc: "" };
               const StatusIcon = meta.icon;
               // Pick first item image as the card thumbnail
               const thumb = order.items.find(it => it.product_image)?.product_image ?? null;
@@ -537,7 +634,7 @@ export default function BuyerOrders() {
               className="rounded-xl border-[#E8E8E8] dark:border-[#222222] bg-[#FAFAFA] dark:bg-[#111111] text-xs" />
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider text-[#6E6C64] dark:text-[#A0A0A0]">Add up to 3 photos (optional)</label>
-              <input type="file" accept="image/*" multiple onChange={e => setReviewPhotos(Array.from(e.target.files || []).slice(0, 3))}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={e => setReviewPhotos(Array.from(e.target.files || []).slice(0, 3))}
                 className="mt-1 block w-full text-xs text-[#6E6C64] file:mr-3 file:rounded-full file:border-0 file:bg-[#111111] file:dark:bg-[#FAF5F2] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-white file:dark:text-[#111111] hover:file:opacity-80" />
               {reviewPhotos.length > 0 && (
                 <div className="mt-2 flex gap-2">

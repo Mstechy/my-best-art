@@ -5,6 +5,8 @@ import { vi } from 'vitest';
 
 import GoogleCustomerReviews from '@/components/GoogleCustomerReviews';
 
+const mockPayment = vi.hoisted(() => ({ status: 'paid', orderFetched: vi.fn() }));
+
 // Mock the Supabase client at the module level so the component under test
 // sees our fixture data (the real client speaks to the database).
 vi.mock('@/integrations/supabase/client', () => {
@@ -17,15 +19,17 @@ vi.mock('@/integrations/supabase/client', () => {
       from: () => ({
         select: () => ({
           eq: vi.fn((_q, _id) => ({
-            single: vi.fn(() =>
-              Promise.resolve({
+            single: vi.fn(() => {
+              mockPayment.orderFetched();
+              return Promise.resolve({
                 data: {
                   id: 'abc-123',
                   shipping_address: { country: '  nG  ' },
                   estimated_delivery: '2026-10-10T00:00:00.000Z',
+                  payment_status: mockPayment.status,
                 },
-              })
-            ),
+              });
+            }),
           })),
         }),
       }),
@@ -48,6 +52,7 @@ function installGapi() {
 
 describe('GoogleCustomerReviews', () => {
   afterEach(() => {
+    mockPayment.status = 'paid';
     document.head
       .querySelectorAll('script[src*="platform.js"]')
       .forEach((s) => s.remove());
@@ -116,5 +121,22 @@ describe('GoogleCustomerReviews', () => {
     expect(
       (window as unknown as { gapi: unknown }).gapi
     ).toBeUndefined();
+  });
+
+  it('does not request a review for an order without confirmed payment', async () => {
+    mockPayment.status = 'initialized';
+    const { renderSpy } = installGapi();
+
+    render(
+      <MemoryRouter initialEntries={['/order-success/abc-123']}>
+        <Routes>
+          <Route path="/order-success/:id" element={<GoogleCustomerReviews />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(mockPayment.orderFetched).toHaveBeenCalled());
+    expect(document.head.querySelector('script[src*="platform.js"]')).toBeNull();
+    expect(renderSpy).not.toHaveBeenCalled();
   });
 });

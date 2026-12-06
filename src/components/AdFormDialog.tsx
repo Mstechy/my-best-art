@@ -127,7 +127,7 @@ export default function AdFormDialog({ open, onOpenChange, ad, onSaved }: Props)
             <div className="flex items-center gap-3">
               {imageUrl && <img src={imageUrl} alt="" className="h-16 w-28 rounded-md object-cover border border-border" />}
               <label className="cursor-pointer">
-                <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleUpload(e.target.files[0])} />
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e => e.target.files?.[0] && handleUpload(e.target.files[0])} />
                 <span className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                   {imageUrl ? "Replace image" : "Upload image"}

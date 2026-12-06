@@ -4,15 +4,18 @@ import { supabase } from "@/integrations/supabase/client";
 import GoogleCustomerReviews from "@/components/GoogleCustomerReviews";
 import MarketplaceNavbar from "@/components/MarketplaceNavbar";
 import CartDrawer from "@/components/CartDrawer";
-import { CheckCircle2, Package, Truck, ArrowRight, Printer, Copy, ShoppingBag, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Package, Truck, ArrowRight, Printer, Copy, ShoppingBag, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCurrency } from "@/hooks/useCurrency";
+import { resolvePaymentReturnState } from "@/lib/paymentReturnState";
 
 interface OrderData {
   id: string;
   tracking_number: string | null;
   total_amount: number;
   status: string;
+  payment_status: string | null;
+  payment_reference: string | null;
   created_at: string;
   shipping_address: any;
   items: { id: string; quantity: number; unit_price: number; product_title: string; product_image: string | null }[];
@@ -31,11 +34,17 @@ export default function OrderSuccessPage() {
   const { formatPrice } = useCurrency();
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     const fetchOrder = async () => {
-      const { data: orderData } = await supabase.from("orders").select("*").eq("id", id).single();
+      const { data: orderData, error } = await supabase.from("orders").select("*").eq("id", id).single();
+      if (error) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
       if (!orderData) { setLoading(false); return; }
 
       const { data: itemsData } = await supabase.from("order_items").select("id, quantity, unit_price, product_id").eq("order_id", id);
@@ -57,6 +66,8 @@ export default function OrderSuccessPage() {
         tracking_number: orderData.tracking_number,
         total_amount: orderData.total_amount,
         status: orderData.status,
+        payment_status: orderData.payment_status,
+        payment_reference: orderData.payment_reference,
         created_at: orderData.created_at,
         shipping_address: orderData.shipping_address,
         items: (itemsData || []).map(item => ({
@@ -91,7 +102,14 @@ export default function OrderSuccessPage() {
           <div className="h-14 w-14 rounded-2xl bg-[#F2F3F5] dark:bg-[#1A1A1A] flex items-center justify-center mb-4">
             <Package className="h-6 w-6 text-[#C0C0B8]" />
           </div>
-          <h2 className="text-lg font-bold text-[#111111] dark:text-[#FAF5F2]">Order not found</h2>
+          <h2 className="text-lg font-bold text-[#111111] dark:text-[#FAF5F2]">
+            {loadError ? "Could not load order status" : "Order not found"}
+          </h2>
+          {loadError && (
+            <p className="mt-2 max-w-sm text-sm text-[#6E6C64] dark:text-[#A0A0A0]">
+              We could not verify this order. Check your orders again before attempting another payment.
+            </p>
+          )}
           <Link to="/marketplace" className="mt-5">
             <button className="px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#FAF5F2] text-white dark:text-[#111111] text-xs font-bold hover:bg-[#2A2A2A] transition-colors">
               Back to Marketplace
@@ -102,6 +120,39 @@ export default function OrderSuccessPage() {
     );
   }
 
+  const paymentState = resolvePaymentReturnState([order.payment_status], false, false);
+  const paymentConfirmed = paymentState === "paid";
+  const paymentCopy = {
+    paid: {
+      title: "Order confirmed",
+      description: "Your payment is confirmed. Your seller can now prepare your order.",
+    },
+    awaiting: {
+      title: "Order saved — payment not confirmed",
+      description: "We are waiting for secure payment confirmation. Check your orders for the latest status.",
+    },
+    failed: {
+      title: "Payment not completed",
+      description: "We have not confirmed this payment. If your account was charged, contact support before trying again.",
+    },
+    "refund-required": {
+      title: "Payment needs assistance",
+      description: "Payment was received, but the order could not be fulfilled automatically. Contact support for help.",
+    },
+    refunded: {
+      title: "Payment refunded",
+      description: "The payment for this order has been refunded.",
+    },
+    mixed: {
+      title: "Payment status needs attention",
+      description: "We could not confirm this order's payment status. Check your orders or contact support.",
+    },
+  }[paymentState === "checking" || paymentState === "load-error" || paymentState === "not-found" ? "mixed" : paymentState];
+  const PaymentIcon = paymentConfirmed
+    ? CheckCircle2
+    : paymentState === "failed" || paymentState === "refund-required" || paymentState === "mixed"
+      ? AlertTriangle
+      : Clock;
   const currentStatusIdx = Math.max(0, STATUS_ORDER.indexOf(order.status));
 
   return (
@@ -111,17 +162,16 @@ export default function OrderSuccessPage() {
 
       <div className="mx-auto max-w-2xl px-4 lg:px-8 py-12">
 
-        {/* Success hero */}
+        {/* Payment and order status */}
         <div className="text-center mb-8">
           <div className="relative inline-flex items-center justify-center mb-5">
-            <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping" style={{ animationDuration: "2s" }} />
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/20">
-              <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+            <div className={`relative flex h-20 w-20 items-center justify-center rounded-full ${paymentConfirmed ? "bg-emerald-50 dark:bg-emerald-900/20" : "bg-[#F6C75D]/15 dark:bg-[#F6C75D]/10"}`}>
+              <PaymentIcon className={`h-10 w-10 ${paymentConfirmed ? "text-emerald-500" : "text-[#B7791F]"}`} />
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-[#111111] dark:text-[#FAF5F2] tracking-tight">Order Placed!</h1>
+          <h1 className="text-2xl font-bold text-[#111111] dark:text-[#FAF5F2] tracking-tight">{paymentCopy.title}</h1>
           <p className="mt-1.5 text-sm text-[#6E6C64] dark:text-[#A0A0A0]">
-            Thank you for your purchase. Your order is being processed.
+            {paymentCopy.description}
           </p>
           <p className="mt-1 text-[10px] font-mono text-[#C0C0B8] dark:text-[#444444]">
             #{order.id.slice(0, 8).toUpperCase()} - {new Date(order.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
@@ -129,7 +179,7 @@ export default function OrderSuccessPage() {
         </div>
 
         {/* Tracking number card */}
-        {order.tracking_number && (
+        {paymentConfirmed && order.tracking_number && (
           <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5 mb-4 text-center">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#6E6C64] mb-2">Tracking Number</p>
             <div className="flex items-center justify-center gap-3">
@@ -147,7 +197,7 @@ export default function OrderSuccessPage() {
         )}
 
         {/* Delivery timeline */}
-        <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5 mb-4">
+        {paymentConfirmed && <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5 mb-4">
           <p className="text-xs font-bold text-[#111111] dark:text-[#FAF5F2] mb-4">Delivery Timeline</p>
           <div className="space-y-4">
             {TIMELINE.map((item, i) => {
@@ -166,7 +216,7 @@ export default function OrderSuccessPage() {
               );
             })}
           </div>
-        </div>
+        </div>}
 
         {/* Order items */}
         <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5 mb-6">
@@ -196,13 +246,15 @@ export default function OrderSuccessPage() {
 
         {/* Action buttons */}
         <div className="flex flex-col sm:flex-row gap-2">
-          <button
-            onClick={() => window.print()}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-xs font-semibold text-[#111111] dark:text-[#FAF5F2] hover:bg-[#F2F3F5] dark:hover:bg-[#1A1A1A] transition-colors"
-          >
-            <Printer className="h-3.5 w-3.5" /> Print Receipt
-          </button>
-          <Link to="/buyer/orders" className="flex-1">
+          {paymentConfirmed && (
+            <button
+              onClick={() => window.print()}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-xs font-semibold text-[#111111] dark:text-[#FAF5F2] hover:bg-[#F2F3F5] dark:hover:bg-[#1A1A1A] transition-colors"
+            >
+              <Printer className="h-3.5 w-3.5" /> Print Receipt
+            </button>
+          )}
+          <Link to={order.payment_reference ? `/buyer/orders?payment_reference=${encodeURIComponent(order.payment_reference)}` : "/buyer/orders"} className="flex-1">
             <button className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-xs font-semibold text-[#111111] dark:text-[#FAF5F2] hover:bg-[#F2F3F5] dark:hover:bg-[#1A1A1A] transition-colors">
               <Package className="h-3.5 w-3.5" /> View Orders
             </button>
@@ -215,7 +267,7 @@ export default function OrderSuccessPage() {
         </div>
 
         {/* Google Customer Reviews opt-in (renders after the order is known) */}
-        <GoogleCustomerReviews />
+        {paymentConfirmed && <GoogleCustomerReviews />}
       </div>
 
       <style>{`

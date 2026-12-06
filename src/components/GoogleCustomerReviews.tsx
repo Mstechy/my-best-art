@@ -51,11 +51,11 @@ export default function GoogleCustomerReviews() {
       const session = sessionData?.session;
       const { data: order } = await supabase
         .from('orders')
-        .select('id, shipping_address, estimated_delivery')
+        .select('id, shipping_address, estimated_delivery, payment_status')
         .eq('id', id)
         .single();
 
-      if (cancelled || !order || !session?.user?.email) return;
+      if (cancelled || !order || order.payment_status !== 'paid' || !session?.user?.email) return;
 
       const shipping = order.shipping_address as Record<string, string> | null;
       const deliveryCountry = ((shipping && shipping.country) || '').trim().toUpperCase();

@@ -239,7 +239,7 @@ export default function BuyerProfile() {
               <p className="text-xs font-semibold text-[#111111] dark:text-[#FAF5F2]">Profile photo</p>
               <label className="mt-1 cursor-pointer inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#6E6C64] dark:text-[#A0A0A0] hover:text-[#111111] dark:hover:text-[#FAF5F2] transition-colors">
                 Change photo
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])} />
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])} />
               </label>
             </div>
           </div>

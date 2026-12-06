@@ -178,7 +178,7 @@ export default function BuyerReports() {
 
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6E6C64] dark:text-[#A0A0A0]">Proof (image or PDF, max 5MB)</label>
-                  <input type="file" accept="image/*,application/pdf" onChange={e => setProofFile(e.target.files?.[0] ?? null)}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" onChange={e => setProofFile(e.target.files?.[0] ?? null)}
                     className="block w-full text-xs text-[#6E6C64] file:mr-3 file:rounded-full file:border-0 file:bg-[#111111] file:dark:bg-[#FAF5F2] file:px-3 file:py-1.5 file:text-[10px] file:font-semibold file:text-white file:dark:text-[#111111] hover:file:opacity-80 cursor-pointer" />
                   {proofFile && <p className="text-[10px] text-[#6E6C64]">{proofFile.name}</p>}
                 </div>

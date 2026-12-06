@@ -1187,7 +1187,7 @@ export default function ProductDetailPage() {
                       <label className="flex items-center gap-2 text-xs text-[#6E6C64] cursor-pointer hover:text-[#111111] dark:hover:text-[#FAF5F2] transition-colors">
                         <ImagePlus className="h-4 w-4" />
                         Add photos
-                        <input type="file" accept="image/*" multiple className="hidden" onChange={e => setReviewPhotoFiles(Array.from(e.target.files || []))} />
+                        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="hidden" onChange={e => setReviewPhotoFiles(Array.from(e.target.files || []))} />
                       </label>
                       {reviewPhotoFiles.length > 0 && (
                         <span className="text-xs text-[#6E6C64]">{reviewPhotoFiles.length} selected</span>

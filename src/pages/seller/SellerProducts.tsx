@@ -2433,7 +2433,7 @@ export default function SellerProducts() {
                           <span className="text-sm font-medium text-foreground">Drop images here or browse files</span>
                           <p className="text-xs text-muted-foreground mt-1">Add up to {MAX_PRODUCT_IMAGES} JPG, PNG, or WebP photos. The main photo appears on product cards, cart, and checkout.</p>
                         </div>
-                        <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addImageFiles(Array.from(e.target.files || []))} />
+                        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => addImageFiles(Array.from(e.target.files || []))} />
                       </label>
                     </div>
                     {imageItems.length > 0 && (
@@ -2532,7 +2532,7 @@ export default function SellerProducts() {
                         <span className="text-sm font-medium text-foreground">Drop description photos here or browse files</span>
                         <p className="text-xs text-muted-foreground mt-1">These build a visual story below the written description — use them for size charts, installation steps, packaging, comparison details, or proof of condition. They are optional and do not replace main gallery photos.</p>
                       </div>
-                      <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addDescriptionImageFiles(Array.from(e.target.files || []))} />
+                      <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => addDescriptionImageFiles(Array.from(e.target.files || []))} />
                     </label>
                     {descriptionImageItems.length > 0 && (
                       <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">

@@ -122,7 +122,7 @@ export default function MakeOfferDialog({ open, onOpenChange, productId, product
                 </button>
               </div>
             ) : (
-              <Input id="offer-file" type="file" accept="image/*,application/pdf"
+              <Input id="offer-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
                 onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)} className="h-11 cursor-pointer" />
             )}
           </div>
