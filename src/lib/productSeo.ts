@@ -32,7 +32,6 @@ import {
   stripLandingPreloads,
   toHtmlJsonLd,
 } from "./htmlHead";
-import { getProductCardImageUrl } from "./productImageUrls";
 
 // Re-exported because they were declared here first and are imported from this
 // path in two places (`scripts/preloadLandingRoute.ts` and the head tests).

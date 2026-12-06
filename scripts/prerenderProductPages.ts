@@ -3,7 +3,6 @@ import path from "node:path";
 import { loadEnv, type Plugin } from "vite";
 import { injectProductHead, resolveSiteUrl, truncateText, type ProductSeoInput } from "../src/lib/productSeo";
 import { injectStaticBody } from "../src/lib/prerenderBody";
-import { getProductCardImageUrl } from "../src/lib/productImageUrls";
 import { getProductPath } from "../src/lib/productUrls";
 
 /**
@@ -127,7 +126,7 @@ async function prerender(root: string, mode: string): Promise<void> {
       price: toNumber(product.price),
       currency: product.currency || "NGN",
       image,
-      imagePreload: image ? getProductCardImageUrl(image) : null,
+      imagePreload: image,
       description: product.description,
       metaDescription: product.meta_description,
       availability: toNumber(product.stock_quantity) > 0 ? "InStock" : "OutOfStock",

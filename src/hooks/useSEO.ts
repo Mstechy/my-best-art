@@ -6,7 +6,6 @@ import {
   PRODUCT_STRUCTURED_DATA_ID,
   type ProductSeoInput,
 } from "@/lib/productSeo";
-import { getProductCardImageUrl } from "@/lib/productImageUrls";
 import { getProductPath, getProductUrl } from "@/lib/productUrls";
 import { PAGE_STRUCTURED_DATA_ID } from "@/lib/htmlHead";
 
@@ -237,7 +236,7 @@ export function useProductSEO({
     price,
     currency,
     image,
-    imagePreload: image ? getProductCardImageUrl(image) : null,
+    imagePreload: image ?? null,
     description,
     metaDescription,
     availability,

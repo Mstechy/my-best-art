@@ -36,7 +36,7 @@ const input: ProductSeoInput = {
   productName: "Apple iPhone 11 Pro 128/256, Factory Unlocked",
   price: 352000,
   currency: "NGN",
-  image: "https://example.com/hero.jpeg",
+  image: "https://example.com/original-hero.jpeg",
   description: "5.8-inch Super Retina XDR OLED display with HDR10 and True Tone.",
   availability: "InStock",
   brand: "Apple",
@@ -108,7 +108,7 @@ describe("useProductSEO against prerendered product HTML", () => {
     );
   });
 
-  it("sets the product image preload URL before appending the link", () => {
+  it("preloads the exact original used by the first product-gallery image", () => {
     let hrefAtInsertion: string | null = null;
     const appendChild = document.head.appendChild.bind(document.head);
     vi.spyOn(document.head, "appendChild").mockImplementation((node) => {
@@ -121,6 +121,7 @@ describe("useProductSEO against prerendered product HTML", () => {
     render(<ProductRoute />);
 
     expect(hrefAtInsertion).toBe(input.image);
+    expect(hrefAtInsertion).not.toContain("/card-");
   });
 
   it("clears the Product node when the SPA navigates to a non-product route", () => {

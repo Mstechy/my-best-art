@@ -254,7 +254,7 @@ describe("injectProductHead", () => {
   });
 
   it("preloads the exact first-gallery image when the product supplies one", () => {
-    const imagePreload = "https://bnkyddmmhaaefzfvzpqs.supabase.co/storage/v1/object/public/product-images/x/card-hero.webp";
+    const imagePreload = "https://bnkyddmmhaaefzfvzpqs.supabase.co/storage/v1/object/public/product-images/x/original-hero.jpg";
     const preloaded = injectProductHead(SHELL, { ...input, imagePreload });
 
     expect(preloaded).toContain(
