@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { getPostLoginDestination, getSafeRedirect } from "@/lib/authRedirect";
-import { getAuthCallbackErrorMessage } from "@/lib/authCallback";
+import { getAuthCallbackErrorMessage, isSupportedEmailTokenType } from "@/lib/authCallback";
 import { useSEO } from "@/hooks/useSEO";
 
 type CallbackStatus = "checking" | "success" | "error";
@@ -27,7 +27,18 @@ export default function AuthCallbackPage() {
     let cancelled = false;
 
     const completeVerification = async () => {
-      const params = new URLSearchParams(searchParams);
+      const params = new URLSearchParams(searchParams.toString());
+
+      // Supabase can return implicit-flow tokens and provider errors in the
+      // URL hash. Merge them into the same parameter set used by the PKCE and
+      // token-hash flows so every supported email-template format has one
+      // recovery path.
+      if (typeof window !== "undefined" && window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        hashParams.forEach((value, key) => {
+          if (!params.has(key)) params.set(key, value);
+        });
+      }
       const providerError = params.get("error") || params.get("error_description");
 
       if (providerError) {
@@ -48,13 +59,12 @@ export default function AuthCallbackPage() {
         const tokenHash = params.get("token_hash");
         const tokenType = params.get("type");
 
-        // Some Supabase email templates use token_hash instead of PKCE code.
-        // Only accept the signup type here; other token types need their own
-        // explicit flow and should not be silently treated as verification.
-        if (tokenHash && tokenType === "signup") {
+        // Supabase's stock confirmation template uses type=email, while older
+        // templates and some custom flows use type=signup.
+        if (tokenHash && isSupportedEmailTokenType(tokenType)) {
           const { error } = await supabase.auth.verifyOtp({
             token_hash: tokenHash,
-            type: "signup",
+            type: tokenType,
           });
           exchangeError = error;
         }

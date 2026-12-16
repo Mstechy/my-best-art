@@ -14,6 +14,10 @@ export function buildAuthCallbackUrl(origin: string, requestedRedirect?: string 
   return callbackUrl.toString();
 }
 
+export function isSupportedEmailTokenType(value: string | null): value is "email" | "signup" {
+  return value === "email" || value === "signup";
+}
+
 /** Keep provider error text out of the UI while making the recovery action clear. */
 export function getAuthCallbackErrorMessage(params: URLSearchParams): string {
   const error = params.get("error")?.toLowerCase();

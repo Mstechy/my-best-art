@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildAuthCallbackUrl,
   getAuthCallbackErrorMessage,
+  isSupportedEmailTokenType,
 } from "@/lib/authCallback";
 
 describe("auth callback routing", () => {
@@ -22,5 +23,11 @@ describe("auth callback routing", () => {
     });
 
     expect(getAuthCallbackErrorMessage(params)).toContain("invalid or has expired");
+  });
+
+  it("accepts both Supabase confirmation token types", () => {
+    expect(isSupportedEmailTokenType("email")).toBe(true);
+    expect(isSupportedEmailTokenType("signup")).toBe(true);
+    expect(isSupportedEmailTokenType("recovery")).toBe(false);
   });
 });

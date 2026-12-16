@@ -57,9 +57,11 @@ const shoeFields = (label = "Shoe Size"): CategoryAttribute[] => [
   conditionField,
 ];
 
-const bagFields = (extra: CategoryAttribute[] = []): CategoryAttribute[] => [
+const bagFields = (extra: CategoryAttribute[] = [], includeBagType = true): CategoryAttribute[] => [
   brandField,
-  { key: "bagType", label: "Bag Type", type: "select", options: ["Handbag", "Backpack", "Crossbody", "Tote", "Travel bag", "Laptop bag", "Clutch", "Wallet", "Other"], required: true },
+  ...(includeBagType
+    ? [{ key: "bagType", label: "Bag Type", type: "select", options: ["Handbag", "Backpack", "Crossbody", "Tote", "Travel bag", "Laptop bag", "Clutch", "Wallet", "Other"], required: true } satisfies CategoryAttribute]
+    : []),
   { key: "material", label: "Material", placeholder: "Leather, canvas, nylon", required: true },
   colorField,
   { key: "dimensions", label: "Dimensions", placeholder: "30 x 20 x 10 cm", required: true },
@@ -256,21 +258,28 @@ export const CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
         requiredFields: ["brand", "bagType", "material", "color", "dimensions", "condition"],
       },
       ...[
-        ["handbags", "Handbags", [{ key: "style", label: "Style", placeholder: "Structured, hobo, satchel" }]],
-        ["backpacks", "Backpacks", [{ key: "capacity", label: "Capacity", placeholder: "20L, fits a 15-inch laptop" }]],
-        ["crossbody-bags", "Crossbody Bags", [{ key: "strapDrop", label: "Strap drop", placeholder: "Adjustable, 55 cm" }]],
-        ["tote-bags", "Tote Bags", [{ key: "handleStyle", label: "Handle style", placeholder: "Shoulder, top handle" }]],
-        ["travel-bags", "Travel Bags", [{ key: "capacity", label: "Capacity", placeholder: "40L, cabin size" }, { key: "luggageFeature", label: "Travel feature", placeholder: "Trolley sleeve, lock, wheels" }]],
-        ["laptop-bags", "Laptop Bags", [{ key: "laptopSize", label: "Laptop size", placeholder: "13-inch, 15-inch, 16-inch", required: true }]],
-        ["clutches", "Clutches", [{ key: "style", label: "Style", placeholder: "Envelope, evening, wristlet" }]],
-        ["wallets", "Wallets", [{ key: "walletType", label: "Wallet type", placeholder: "Bifold, card holder, zip wallet", required: true }]],
+        ["handbags", "Handbags", [{ key: "style", label: "Style", placeholder: "Structured, hobo, satchel" }, { key: "pocketCount", label: "Pocket count", placeholder: "2 main compartments, 1 inner pocket" }]],
+        ["backpacks", "Backpacks", [{ key: "laptopSize", label: "Laptop compatibility", placeholder: "Fits a 15-inch laptop", required: true }, { key: "compartmentCount", label: "Compartments", placeholder: "Main compartment plus 2 pockets" }, { key: "backSupport", label: "Back support", placeholder: "Padded back panel, ventilation" }]],
+        ["crossbody-bags", "Crossbody Bags", [{ key: "strapDrop", label: "Strap drop", placeholder: "Adjustable, 55 cm" }, { key: "pocketCount", label: "Pocket count", placeholder: "Main compartment plus front pocket" }]],
+        ["tote-bags", "Tote Bags", [{ key: "handleStyle", label: "Handle style", placeholder: "Shoulder, top handle" }, { key: "openTop", label: "Top closure", type: "select", options: ["Open top", "Zip closure", "Magnetic closure", "Other"] }]],
+        ["travel-bags", "Travel Bags", [{ key: "luggageFeature", label: "Travel feature", placeholder: "Trolley sleeve, lock, wheels" }, { key: "expandable", label: "Expandable", type: "select", options: ["Yes", "No", "Unknown"] }]],
+        ["laptop-bags", "Laptop Bags", [{ key: "laptopSize", label: "Laptop size", placeholder: "13-inch, 15-inch, 16-inch", required: true }, { key: "paddedCompartment", label: "Padded compartment", type: "select", options: ["Yes", "No", "Unknown"] }]],
+        ["clutches", "Clutches", [{ key: "style", label: "Style", placeholder: "Envelope, evening, wristlet" }, { key: "wristlet", label: "Wrist strap", type: "select", options: ["Included", "Not included", "Unknown"] }]],
+        ["wallets", "Wallets", [{ key: "walletType", label: "Wallet type", placeholder: "Bifold, card holder, zip wallet", required: true }, { key: "cardSlots", label: "Card slots", placeholder: "6 card slots" }, { key: "coinPocket", label: "Coin pocket", type: "select", options: ["Included", "Not included", "Unknown"] }]],
       ].map(([key, label, extra]) => ({
         key: key as string,
         label: label as string,
         subcategory: "Bags",
-        filters: ["brand", "bagType", "material", "color", "condition"],
-        fields: bagFields(extra as CategoryAttribute[]),
-        requiredFields: ["brand", "bagType", "material", "color", "dimensions", "condition"],
+        filters: ["brand", "material", "color", "condition"],
+        fields: bagFields(extra as CategoryAttribute[], false),
+        requiredFields: [
+          "brand",
+          "material",
+          "color",
+          "dimensions",
+          "condition",
+          ...((extra as CategoryAttribute[]).filter((field) => field.required).map((field) => field.key)),
+        ],
       })),
       {
         key: "glasses",
