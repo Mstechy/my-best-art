@@ -97,8 +97,9 @@ export default function AdminSellers() {
         .select("id,applicant_id,business_name,business_description,phone,location,category_ids,logo_url,status,review_note,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      setApplications((data ?? []) as SellerApplication[]);
-      setApplicationNotes(Object.fromEntries(((data ?? []) as SellerApplication[]).map(application => [application.id, application.review_note ?? ""])));
+      const rows = (data ?? []) as unknown as SellerApplication[];
+      setApplications(rows);
+      setApplicationNotes(Object.fromEntries(rows.map(application => [application.id, application.review_note ?? ""])));
     } catch (error) {
       logError(error, "admin_seller_applications");
       toast({ title: "Could not load seller applications", description: getUserFacingErrorMessage(error, "load"), variant: "destructive" });
@@ -123,7 +124,7 @@ export default function AdminSellers() {
         _review_note: applicationNotes[applicationId]?.trim() || null,
       } as any);
       if (error) throw error;
-      toast({ title: `Application ${status.replaceAll("_", " ")}` });
+      toast({ title: `Application ${status.replace(/_/g, " ")}` });
       await Promise.all([fetchApplications(), fetchUsers()]);
     } catch (error) {
       logError(error, "admin_review_seller_application");
@@ -265,7 +266,7 @@ export default function AdminSellers() {
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-semibold text-foreground">{application.business_name}</h3>
                             <Badge variant={application.status === "approved" ? "default" : application.status === "rejected" || application.status === "suspended" ? "destructive" : "secondary"}>
-                              {application.status.replaceAll("_", " ")}
+                              {application.status.replace(/_/g, " ")}
                             </Badge>
                           </div>
                           <p className="mt-1 break-all text-xs text-muted-foreground">{applicant?.full_name || "Applicant"} · {applicant?.email || application.applicant_id}</p>

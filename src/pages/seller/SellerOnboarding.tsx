@@ -47,9 +47,9 @@ export default function SellerOnboarding() {
       ]);
       if (applicationResult.error) throw applicationResult.error;
       if (categoryResult.error) throw categoryResult.error;
-      const nextApplication = applicationResult.data as SellerApplication | null;
+      const nextApplication = applicationResult.data as unknown as SellerApplication | null;
       setApplication(nextApplication);
-      setCategories((categoryResult.data ?? []) as Category[]);
+      setCategories((categoryResult.data ?? []) as unknown as Category[]);
       if (nextApplication) {
         setForm({ businessName: nextApplication.business_name, description: nextApplication.business_description, phone: nextApplication.phone, location: nextApplication.location, logoUrl: nextApplication.logo_url ?? "", categoryIds: nextApplication.category_ids ?? [] });
       }
@@ -114,7 +114,7 @@ export default function SellerOnboarding() {
 function ApplicationStatusCard({ application }: { application: SellerApplication }) {
   const copy = statusCopy[application.status];
   const Icon = copy.icon;
-  return <Card className="mt-8 max-w-3xl border-primary/20"><CardContent className="flex gap-4 p-6"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{copy.label}</h2><span className="rounded-full bg-muted px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{application.status.replaceAll("_", " ")}</span></div><p className="mt-1 text-sm text-muted-foreground">{copy.description}</p>{application.review_note && <div className="mt-4 rounded-xl bg-muted/70 p-3 text-sm"><span className="font-medium">Admin note: </span>{application.review_note}</div>}</div></CardContent></Card>;
+  return <Card className="mt-8 max-w-3xl border-primary/20"><CardContent className="flex gap-4 p-6"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{copy.label}</h2><span className="rounded-full bg-muted px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{application.status.replace(/_/g, " ")}</span></div><p className="mt-1 text-sm text-muted-foreground">{copy.description}</p>{application.review_note && <div className="mt-4 rounded-xl bg-muted/70 p-3 text-sm"><span className="font-medium">Admin note: </span>{application.review_note}</div>}</div></CardContent></Card>;
 }
 
 function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: ReactNode }) { return <div className="space-y-2"><div className="flex items-baseline justify-between gap-3"><label className="text-sm font-medium">{label}{required && <span className="ml-1 text-destructive">*</span>}</label>{hint && <span className="text-xs text-muted-foreground">{hint}</span>}</div>{children}</div>; }

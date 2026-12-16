@@ -63,7 +63,7 @@ export default function RegisterPage() {
       return;
     }
     setSubmitting(true);
-    const { error } = await signUp(email, password, fullName, selectedRole);
+    const { error } = await signUp(email, password, fullName, selectedRole, redirectTo);
     setSubmitting(false);
     if (error) {
       toast.error(error);

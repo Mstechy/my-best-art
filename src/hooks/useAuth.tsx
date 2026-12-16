@@ -3,6 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { detectRegionDefaults } from "@/lib/region";
+import { buildAuthCallbackUrl } from "@/lib/authCallback";
 
 type AppRole = "admin" | "seller" | "buyer";
 
@@ -27,7 +28,7 @@ interface AuthContextType {
   profile: Profile | null;
   role: AppRole | null;
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string, role: AppRole) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, fullName: string, role: AppRole, redirectTo?: string | null) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refetchProfile: () => Promise<void>;
@@ -143,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, [fetchUserData]);
 
-  const signUp = useCallback(async (email: string, password: string, fullName: string, selectedRole: AppRole) => {
+  const signUp = useCallback(async (email: string, password: string, fullName: string, selectedRole: AppRole, redirectTo?: string | null) => {
     const { country, currency } = detectRegionDefaults();
     localStorage.setItem("preferred_country", country);
     localStorage.setItem("preferred_currency", currency);
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: {
         data: { full_name: fullName, role: selectedRole, country, preferred_currency: currency },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: buildAuthCallbackUrl(window.location.origin, redirectTo),
       },
     });
 

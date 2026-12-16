@@ -42,4 +42,24 @@ describe("electronics listing taxonomy", () => {
     expect(batteryHealth?.options).toContain("90–99%");
     expect(batteryHealth?.options).toContain("80–89%");
   });
+
+  it("keeps footwear listing types specific and includes slides", () => {
+    const types = getProductTypesForCategory({ slug: "shoes", name: "Shoes" });
+    const keys = types.map((type) => type.key);
+
+    expect(keys).toEqual(expect.arrayContaining(["sneakers", "slides", "sandals", "boots", "formal-shoes"]));
+    expect(keys).not.toContain("bags");
+    expect(types.find((type) => type.key === "slides")?.requiredFields)
+      .toEqual(expect.arrayContaining(["brand", "gender", "shoeSize", "color", "material", "condition"]));
+  });
+
+  it("keeps bag subtypes together without exposing clothing types in the bags department", () => {
+    const types = getProductTypesForCategory({ slug: "bags", name: "Bags" });
+    const keys = types.map((type) => type.key);
+
+    expect(keys).toEqual(expect.arrayContaining(["handbags", "backpacks", "crossbody-bags", "tote-bags", "laptop-bags", "wallets"]));
+    expect(keys).not.toContain("t-shirts");
+    expect(types.find((type) => type.key === "backpacks")?.fields.map((field) => field.key))
+      .toEqual(expect.arrayContaining(["brand", "material", "color", "dimensions", "condition"]));
+  });
 });

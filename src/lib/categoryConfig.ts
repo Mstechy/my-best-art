@@ -54,6 +54,21 @@ const shoeFields = (label = "Shoe Size"): CategoryAttribute[] => [
   { key: "soleMaterial", label: "Sole Material", placeholder: "Rubber, EVA, leather" },
   { key: "closureType", label: "Closure Type", placeholder: "Lace-up, slip-on, buckle" },
   { key: "occasion", label: "Occasion", placeholder: "Casual, formal, sports" },
+  conditionField,
+];
+
+const bagFields = (extra: CategoryAttribute[] = []): CategoryAttribute[] => [
+  brandField,
+  { key: "bagType", label: "Bag Type", type: "select", options: ["Handbag", "Backpack", "Crossbody", "Tote", "Travel bag", "Laptop bag", "Clutch", "Wallet", "Other"], required: true },
+  { key: "material", label: "Material", placeholder: "Leather, canvas, nylon", required: true },
+  colorField,
+  { key: "dimensions", label: "Dimensions", placeholder: "30 x 20 x 10 cm", required: true },
+  { key: "closureType", label: "Closure Type", placeholder: "Zip, magnetic, buckle" },
+  { key: "strapType", label: "Strap Type", placeholder: "Adjustable, chain, crossbody" },
+  { key: "capacity", label: "Capacity", placeholder: "Fits a 15-inch laptop, 20L" },
+  { key: "occasion", label: "Occasion", placeholder: "Work, travel, casual" },
+  conditionField,
+  ...extra,
 ];
 
 const homeFields = (extra: CategoryAttribute[] = []): CategoryAttribute[] => [
@@ -235,16 +250,28 @@ export const CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
       {
         key: "bags",
         label: "Bags",
-        fields: [
-          { key: "brand", label: "Brand", placeholder: "Coach, Zara, Unbranded" },
-          { key: "bagType", label: "Bag Type", placeholder: "Handbag, backpack, tote" },
-          { key: "material", label: "Material", placeholder: "Leather, canvas, nylon" },
-          { key: "color", label: "Color", placeholder: "Black, tan" },
-          { key: "dimensions", label: "Dimensions", placeholder: "30 x 20 x 10 cm" },
-          { key: "closureType", label: "Closure Type", placeholder: "Zip, magnetic, buckle" },
-          { key: "strapType", label: "Strap Type", placeholder: "Adjustable, chain, crossbody" },
-        ],
+        subcategory: "Bags",
+        filters: ["brand", "bagType", "material", "color", "condition"],
+        fields: bagFields(),
+        requiredFields: ["brand", "bagType", "material", "color", "dimensions", "condition"],
       },
+      ...[
+        ["handbags", "Handbags", [{ key: "style", label: "Style", placeholder: "Structured, hobo, satchel" }]],
+        ["backpacks", "Backpacks", [{ key: "capacity", label: "Capacity", placeholder: "20L, fits a 15-inch laptop" }]],
+        ["crossbody-bags", "Crossbody Bags", [{ key: "strapDrop", label: "Strap drop", placeholder: "Adjustable, 55 cm" }]],
+        ["tote-bags", "Tote Bags", [{ key: "handleStyle", label: "Handle style", placeholder: "Shoulder, top handle" }]],
+        ["travel-bags", "Travel Bags", [{ key: "capacity", label: "Capacity", placeholder: "40L, cabin size" }, { key: "luggageFeature", label: "Travel feature", placeholder: "Trolley sleeve, lock, wheels" }]],
+        ["laptop-bags", "Laptop Bags", [{ key: "laptopSize", label: "Laptop size", placeholder: "13-inch, 15-inch, 16-inch", required: true }]],
+        ["clutches", "Clutches", [{ key: "style", label: "Style", placeholder: "Envelope, evening, wristlet" }]],
+        ["wallets", "Wallets", [{ key: "walletType", label: "Wallet type", placeholder: "Bifold, card holder, zip wallet", required: true }]],
+      ].map(([key, label, extra]) => ({
+        key: key as string,
+        label: label as string,
+        subcategory: "Bags",
+        filters: ["brand", "bagType", "material", "color", "condition"],
+        fields: bagFields(extra as CategoryAttribute[]),
+        requiredFields: ["brand", "bagType", "material", "color", "dimensions", "condition"],
+      })),
       {
         key: "glasses",
         label: "Glasses",
@@ -262,33 +289,45 @@ export const CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
   shoes: {
     title: "Shoe Details",
     aliases: ["shoes"],
-    filters: ["brand", "gender", "size", "color", "material"],
+    filters: ["brand", "gender", "shoeSize", "color", "material", "condition"],
     supportsWarranty: false,
     fields: [
       { key: "brand", label: "Brand", placeholder: "Adidas, Clarks" },
-      { key: "size", label: "Size", placeholder: "US 10, EU 43, UK 9" },
       { key: "gender", label: "Gender", type: "select", options: ["Women", "Men", "Unisex", "Kids"] },
+      { key: "shoeSize", label: "Shoe Size", placeholder: "US 10, EU 43, UK 9" },
       { key: "color", label: "Color", placeholder: "White, Brown" },
       { key: "material", label: "Material", placeholder: "Leather, canvas, mesh" },
       { key: "soleType", label: "Sole Type", placeholder: "Rubber, leather, EVA" },
+      { key: "condition", label: "Condition", type: "select", options: ["New", "Used", "Refurbished"] },
     ],
     productTypes: [
       {
         key: "shoes",
         label: "Shoes",
-        filters: ["brand", "gender", "shoeSize", "color", "material"],
-        fields: [
-          { key: "brand", label: "Brand", placeholder: "Adidas, Clarks" },
-          { key: "gender", label: "Gender", type: "select", options: ["Women", "Men", "Unisex", "Kids"] },
-          { key: "shoeSize", label: "Shoe Size", placeholder: "US 10, EU 43, UK 9" },
-          { key: "color", label: "Color", placeholder: "White, Brown" },
-          { key: "material", label: "Material", placeholder: "Leather, canvas, mesh" },
-          { key: "soleMaterial", label: "Sole Material", placeholder: "Rubber, EVA, leather" },
-          { key: "closureType", label: "Closure Type", placeholder: "Lace-up, slip-on, buckle" },
-          { key: "heelHeight", label: "Heel Height", placeholder: "Flat, 2 inches" },
-          { key: "occasion", label: "Occasion", placeholder: "Casual, formal, sports" },
-        ],
+        subcategory: "Footwear",
+        filters: ["brand", "gender", "shoeSize", "color", "material", "condition"],
+        fields: shoeFields(),
+        requiredFields: ["brand", "gender", "shoeSize", "color", "material", "condition"],
       },
+      ...[
+        ["sneakers", "Sneakers", [{ key: "activity", label: "Activity", type: "select", options: ["Lifestyle", "Running", "Training", "Basketball", "Football", "Other"] }]],
+        ["slides", "Slides", [{ key: "slideStyle", label: "Slide style", type: "select", options: ["Pool", "Casual", "Recovery", "Platform", "Other"] }]],
+        ["sandals", "Sandals", [{ key: "sandalStyle", label: "Sandal style", placeholder: "Flat, sport, fisherman, strappy" }]],
+        ["boots", "Boots", [{ key: "bootStyle", label: "Boot style", placeholder: "Chelsea, combat, work, hiking" }, { key: "shaftHeight", label: "Shaft height", placeholder: "Ankle, mid-calf, knee-high" }]],
+        ["loafers", "Loafers", [{ key: "loaferStyle", label: "Loafer style", placeholder: "Penny, tassel, horsebit" }]],
+        ["formal-shoes", "Formal Shoes", [{ key: "formalStyle", label: "Formal style", placeholder: "Oxford, Derby, monk strap" }]],
+        ["heels", "Heels", [{ key: "heelHeight", label: "Heel height", placeholder: "Flat, 2 inches, 8 cm", required: true }, { key: "heelStyle", label: "Heel style", placeholder: "Block, stiletto, kitten" }]],
+        ["flats", "Flats", [{ key: "flatStyle", label: "Flat style", placeholder: "Ballet, Mary Jane, espadrille" }]],
+        ["school-shoes", "School Shoes", [{ key: "schoolLevel", label: "School level", placeholder: "Primary, secondary" }, { key: "uniformColor", label: "Uniform color", placeholder: "Black, brown, white" }]],
+      ].map(([key, label, extra]) => ({
+        key: key as string,
+        label: label as string,
+        subcategory: "Footwear",
+        filters: ["brand", "gender", "shoeSize", "color", "material", "condition"],
+        fields: shoeFields(),
+        requiredFields: ["brand", "gender", "shoeSize", "color", "material", "condition"],
+        ...(extra as CategoryAttribute[]).length ? { fields: [...shoeFields(), ...(extra as CategoryAttribute[])] } : {},
+      })),
     ],
   },
   home: {
@@ -822,9 +861,9 @@ const PRODUCT_TYPES_BY_CATEGORY: Record<string, string[]> = {
   // analytics, and moderation share one phone identity.
   "phones-accessories": ["mobile-phones", "tablets", "smart-watches", "audio", "electronics-accessories"],
   clothing: ["t-shirts", "mens-clothing", "womens-clothing", "kids-clothing", "underwear", "sportswear", "traditional-wear"],
-  bags: ["bags", "wallets"],
+  bags: ["bags", "handbags", "backpacks", "crossbody-bags", "tote-bags", "travel-bags", "laptop-bags", "clutches", "wallets"],
   glasses: ["glasses", "sunglasses"],
-  shoes: ["shoes", "sneakers", "boots", "sandals"],
+  shoes: ["shoes", "sneakers", "slides", "sandals", "boots", "loafers", "formal-shoes", "heels", "flats", "school-shoes"],
   "home-decor": ["rugs", "curtains", "lamps", "wall-art", "decorative-items", "storage"],
   furniture: ["furniture"],
   kitchen: ["kitchen"],
@@ -845,7 +884,19 @@ const normalizeCategoryKey = (category?: { name?: string | null; slug?: string |
 export const getProductTypesForCategory = (category?: { name?: string | null; slug?: string | null } | null) => {
   const categoryConfig = findCategoryConfig(category);
   const allowedKeys = PRODUCT_TYPES_BY_CATEGORY[normalizeCategoryKey(category)];
-  return allowedKeys ? categoryConfig.productTypes.filter(type => allowedKeys.includes(type.key)) : categoryConfig.productTypes;
+  const productTypes = allowedKeys
+    ? categoryConfig.productTypes.filter(type => allowedKeys.includes(type.key))
+    : categoryConfig.productTypes;
+
+  // Legacy config extensions can contribute an older definition of a type.
+  // Keep the first canonical definition so the seller form never renders
+  // duplicate product-type choices or silently switches field schemas.
+  return Array.from(
+    productTypes.reduce((unique, type) => {
+      if (!unique.has(type.key)) unique.set(type.key, type);
+      return unique;
+    }, new Map<string, ProductTypeConfig>()).values()
+  );
 };
 
 export const getProductType = (variants: unknown): { key: string; label: string; subcategory?: string } | null => {
