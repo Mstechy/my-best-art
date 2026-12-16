@@ -181,6 +181,24 @@ describe("validateSellerProductCsv", () => {
     });
   });
 
+  it("maps footwear and bag spreadsheet columns to the dynamic listing attributes", () => {
+    const mapping = suggestSellerProductCsvMapping([
+      "shoe_size", "sole_material", "bag_type", "strap_type", "laptop_size",
+      "compartment_count", "slide_style", "heel_height", "uniform_color",
+    ]);
+    expect(mapping).toMatchObject({
+      shoe_size: "attr_shoeSize",
+      sole_material: "attr_soleMaterial",
+      bag_type: "attr_bagType",
+      strap_type: "attr_strapType",
+      laptop_size: "attr_laptopSize",
+      compartment_count: "attr_compartmentCount",
+      slide_style: "attr_slideStyle",
+      heel_height: "attr_heelHeight",
+      uniform_color: "attr_uniformColor",
+    });
+  });
+
   it("builds a tailored template without duplicating standard brand and condition columns", () => {
     const phone = getProductTypesForCategory(electronics).find((type) => type.key === "mobile-phones");
     expect(phone).toBeDefined();

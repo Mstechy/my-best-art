@@ -31,6 +31,7 @@ import { getLaptopTitleQuality, getPhoneTitleQuality } from "@/lib/productListin
 import { googleFeedIssues, isValidGtin } from "@/lib/googleFeed";
 import { normalizeSellerListingDescription, normalizeSellerListingTitle, normalizeSellerListingValue } from "@/lib/sellerProductCsv";
 import { buildSellerListingSuggestions } from "@/lib/sellerListingAssistant";
+import { getSellerListingGuidance } from "@/lib/sellerListing/listingGuidance";
 import { useCurrency } from "@/hooks/useCurrency";
 import SellerProductCsvImporter from "@/components/seller/SellerProductCsvImporter";
 
@@ -1693,6 +1694,10 @@ export default function SellerProducts() {
     }),
     [selectedProductTypeConfig, title, effectiveCategoryAttributes, requiredSpecificationKeys],
   );
+  const listingGuidance = useMemo(
+    () => getSellerListingGuidance(selectedCategory?.slug, productTypeKey, selectedProductTypeConfig.label),
+    [productTypeKey, selectedCategory?.slug, selectedProductTypeConfig.label],
+  );
   const blankSuggestionLabels = useMemo(() => [
     !title.trim() && listingSuggestions.title ? "title" : null,
     !description.trim() && listingSuggestions.description ? "product details" : null,
@@ -1984,6 +1989,22 @@ export default function SellerProducts() {
                         )}
                         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Review every suggestion before submission. No ratings, compatibility claims, shipping promises, or product facts are invented.</p>
                       </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <p className="text-xs font-semibold text-foreground">{listingGuidance.title}</p>
+                          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{listingGuidance.summary}</p>
+                          <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                            {listingGuidance.buyerChecklist.map((item) => <li key={item} className="flex gap-1.5"><span aria-hidden="true">•</span><span>{item}</span></li>)}
+                          </ul>
+                        </div>
+                        <div className="rounded-md border border-border bg-muted/30 p-2.5">
+                          <p className="text-xs font-semibold text-foreground">Photo plan</p>
+                          <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                            {listingGuidance.photoChecklist.map((item) => <li key={item} className="flex gap-1.5"><span aria-hidden="true">•</span><span>{item}</span></li>)}
+                          </ul>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">Options:</span> {listingGuidance.optionHint}</p>
                     </div>
                   )}
                   <div>
@@ -2262,6 +2283,7 @@ export default function SellerProducts() {
                         <p className="mt-1 text-xs text-muted-foreground">Fields marked * are required before submission. These details help buyers compare products in {selectedCategory?.name || "this category"}.</p>
                         {isPhoneListing && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">For Wi-Fi-only devices, choose "Wi-Fi only" and "No SIM or eSIM support"; carrier and account-lock fields are optional. For used or refurbished phones, show the actual device, all sides, screen on, packaging/accessories, and visible flaws. Never enter an IMEI or serial number in a public listing.</p>}
                         {isLaptopListing && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Use the exact processor, RAM, storage type/capacity, display resolution, GPU, and operating system. For used or refurbished laptops, report battery health honestly and show the screen, keyboard, ports, charger, and visible wear.</p>}
+                        {(selectedCategory?.slug === "shoes" || selectedCategory?.slug === "bags" || selectedCategory?.slug === "fashion") && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{listingGuidance.summary} Do not put variant-only values into one long description; use Options when price, stock, size, or colour changes.</p>}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {selectedProductTypeConfig.fields.map((field) => {
@@ -2414,6 +2436,20 @@ export default function SellerProducts() {
                 </TabsContent>
 
                 <TabsContent value="media" className="space-y-4 mt-4">
+                  {productTypeKey && (selectedCategory?.slug === "shoes" || selectedCategory?.slug === "bags" || selectedCategory?.slug === "fashion") && (
+                    <div className="rounded-lg border border-border bg-muted/30 p-3" aria-label="Photo guidance">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{listingGuidance.title}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">The first image becomes the buyer-facing card image. Use the remaining images to answer the questions buyers cannot answer from one photo.</p>
+                        </div>
+                        <Badge variant="outline" className="shrink-0">{imageItems.length}/{MAX_PRODUCT_IMAGES}</Badge>
+                      </div>
+                      <ul className="mt-2 grid gap-1.5 text-xs text-muted-foreground sm:grid-cols-2">
+                        {listingGuidance.photoChecklist.map((item) => <li key={item} className="flex gap-1.5"><span aria-hidden="true">•</span><span>{item}</span></li>)}
+                      </ul>
+                    </div>
+                  )}
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <label className="text-sm font-medium text-foreground">Product Images</label>

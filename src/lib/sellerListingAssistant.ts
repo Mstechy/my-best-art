@@ -25,6 +25,9 @@ export type SellerListingSuggestions = {
 };
 
 const TITLE_ATTRIBUTE_KEYS = [
+  "bagType",
+  "shoeSize",
+  "gender",
   "storage",
   "ram",
   "processor",
@@ -33,6 +36,7 @@ const TITLE_ATTRIBUTE_KEYS = [
   "screenSize",
   "size",
   "material",
+  "color",
   "movement",
 ];
 
@@ -140,7 +144,7 @@ function buildTags(input: SellerListingSuggestionInput, facts: SellerListingFact
   const candidates = [
     input.productTypeLabel || "",
     ...facts
-      .filter((fact) => ["brand", "model", "storage", "ram", "processor", "connectivity", "color", "material", "movement"].includes(fact.key))
+      .filter((fact) => ["brand", "model", "bagType", "shoeSize", "gender", "storage", "ram", "processor", "connectivity", "color", "material", "movement"].includes(fact.key))
       .map((fact) => fact.value),
   ];
   const tags: string[] = [];
