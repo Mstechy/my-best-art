@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { detectRegionDefaults } from "@/lib/region";
 import { buildAuthCallbackUrl } from "@/lib/authCallback";
+import { getAuthOrigin } from "@/lib/siteUrl";
 
 type AppRole = "admin" | "seller" | "buyer";
 
@@ -153,7 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: {
         data: { full_name: fullName, role: selectedRole, country, preferred_currency: currency },
-        emailRedirectTo: buildAuthCallbackUrl(window.location.origin, redirectTo),
+        emailRedirectTo: buildAuthCallbackUrl(getAuthOrigin(), redirectTo),
       },
     });
 

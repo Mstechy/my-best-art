@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useSEO } from "@/hooks/useSEO";
+import { getAuthOrigin } from "@/lib/siteUrl";
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ export default function ForgotPasswordPage() {
 
     setSubmitting(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
+      redirectTo: `${getAuthOrigin()}/auth/reset-password`,
     });
     setSubmitting(false);
 

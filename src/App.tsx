@@ -30,6 +30,7 @@ const OrderSuccessPage = lazy(() => import("@/pages/OrderSuccessPage"));
 const LoginPage = lazy(() => import("@/pages/auth/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/auth/RegisterPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"));
 const AuthCallbackPage = lazy(() => import("@/pages/auth/AuthCallbackPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const PublicWishlistPage = lazy(() => import("@/pages/PublicWishlistPage"));
@@ -165,6 +166,7 @@ function AppRoutes() {
           <Route path="/auth/login" element={<RouteSuspense><LoginPage /></RouteSuspense>} />
           <Route path="/auth/register" element={<RouteSuspense><RegisterPage /></RouteSuspense>} />
           <Route path="/auth/forgot-password" element={<RouteSuspense><ForgotPasswordPage /></RouteSuspense>} />
+          <Route path="/auth/reset-password" element={<RouteSuspense><ResetPasswordPage /></RouteSuspense>} />
           <Route path="/auth/callback" element={<RouteSuspense><AuthCallbackPage /></RouteSuspense>} />
           <Route path="/wishlist/:userId" element={<RouteSuspense><PublicWishlistPage /></RouteSuspense>} />
           <Route path="/terms" element={<RouteSuspense><TermsPage /></RouteSuspense>} />
