@@ -405,21 +405,21 @@ export default function LandingPage() {
             promotional cards. The final token opens the complete department index. */}
         <SectionHeader title={t("home.shopByCategory")} subtitle={t("home.browse")} className="mb-5" />
         {loading ? (
-          <div className="flex snap-x gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible md:grid-cols-6 lg:grid-cols-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
             {Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="flex min-w-[76px] flex-col items-center gap-2 sm:min-w-0">
+              <div key={index} className="flex min-w-0 flex-col items-center gap-2">
                 <div className="h-16 w-16 animate-pulse rounded-full bg-[#F3EEE9] dark:bg-[#28282B]" />
                 <div className="h-3 w-14 animate-pulse rounded bg-[#F2F3F5] dark:bg-[#202020]" />
               </div>
             ))}
           </div>
         ) : visibleCategories.length ? (
-          <div className="flex snap-x gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible md:grid-cols-6 lg:grid-cols-8">
-            {visibleCategories.slice(0, 6).map(category => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+            {visibleCategories.slice(0, 8).map(category => (
               <Link
                 key={category.id}
                 to={getCategoryPath(category.slug)}
-                className="group flex min-w-[76px] snap-start flex-col items-center gap-2 text-center sm:min-w-0"
+                className="group flex min-w-0 flex-col items-center gap-2 rounded-xl px-1 py-2 text-center transition hover:bg-[#F7F4EC] dark:hover:bg-[#222222]"
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[#E8E8E8] bg-[#F3EEE9] transition group-hover:border-[#111111] group-hover:shadow-md dark:border-[#333333] dark:bg-[#28282B] dark:group-hover:border-[#FAF5F2]">
                   {categoryImages[category.id] ? <img src={categoryImages[category.id]} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" /> : <Package className="absolute inset-0 m-auto h-6 w-6 text-[#B49A75]" />}

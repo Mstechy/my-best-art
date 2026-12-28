@@ -180,3 +180,13 @@ batch made their presentation rules explicit and regression-tested.
   `/marketplace?sort=flash_deals`.
 - Placed the rail before the category section in the homepage flow and kept the
   section conditional on a non-empty resolved Flash Deals feed.
+
+### Homepage Step 3 and Step 4 — trust strip and category grid
+
+- Verified the existing three-item trust/value strip remains directly below the
+  hero and uses truthful seller, delivery, and returns language from the
+  homepage translations.
+- Converted the homepage category area to a responsive 2/4/6/8-column grid;
+  it no longer requires horizontal scrolling on phones.
+- Kept the populated-category gate, real category links, category artwork, and
+  full department fallback unchanged.
