@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, ChevronDown, X, Home, Settings, Globe, Coins, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getCategoryPath } from "@/lib/categoryUrls";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import CurrencySelector from "@/components/CurrencySelector";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -124,7 +125,7 @@ export function NavDrawer({
             {categories.map(cat => (
               <Link
                 key={cat.id || cat.slug}
-                to={`/categories/${cat.slug}`}
+                to={getCategoryPath(cat.slug)}
                 onClick={onClose}
                 className="flex items-center gap-3 rounded-lg py-2 pl-8 pr-3 text-sm text-[#6E6C64] transition-colors hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:text-[#FAF5F2]"
               >

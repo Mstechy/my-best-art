@@ -6,6 +6,7 @@ import { CATEGORY_CONFIGS } from "@/lib/categoryConfig";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/hooks/useCurrency";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { getCategoryPath } from "@/lib/categoryUrls";
 
 interface CategoryDrawerProps {
   open: boolean;
@@ -96,7 +97,7 @@ export default function CategoryDrawer({ open, onClose, categories, onSelectCate
   const handleSelect = useCallback((slug: string | null) => {
     onSelectCategory?.(slug);
     onClose();
-    navigate(slug ? `/categories/${slug}` : "/marketplace");
+    navigate(slug ? getCategoryPath(slug) : "/marketplace");
   }, [onSelectCategory, onClose, navigate]);
 
   const dashboardPath = role === "admin" ? "/admin/dashboard" : role === "seller" ? "/seller/dashboard" : "/buyer/dashboard";

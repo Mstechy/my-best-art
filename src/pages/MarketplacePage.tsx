@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertCircle, Menu, Package } from "lucide-react";
@@ -35,6 +35,7 @@ import { getProductListingMeta } from "@/lib/productListingPresentation";
 import { buildMarketplaceDiscoveryHref, buildMarketplaceDiscoveryShortcuts } from "@/lib/marketplaceDiscovery";
 import { toast } from "sonner";
 import { getProductPath } from "@/lib/productUrls";
+import { getCategoryPath, normalizeCategorySlug } from "@/lib/categoryUrls";
 
 type SellerProfilePublic = Database["public"]["Views"]["seller_profiles_public"]["Row"];
 
@@ -266,12 +267,20 @@ export default function MarketplacePage() {
 
   const { data: categoryData, isLoading: categoriesLoading } = useMarketplaceCategories();
   const categories = useMemo(() => (categoryData?.categories ?? []) as Category[], [categoryData?.categories]);
+  const normalizedCategoryParam = normalizeCategorySlug(categoryParam);
   const categoryFromRoute = useMemo(
-    () => categoryParam ? categories.find((category) => category.slug === categoryParam || category.id === categoryParam) ?? null : null,
-    [categoryParam, categories],
+    () => categoryParam ? categories.find((category) =>
+      category.slug === categoryParam ||
+      category.id === categoryParam ||
+      normalizeCategorySlug(category.slug) === normalizedCategoryParam,
+    ) ?? null : null,
+    [categoryParam, categories, normalizedCategoryParam],
   );
   const categoryRouteNotFound = Boolean(
     categoryRouteSlug && !categoriesLoading && categories.length > 0 && !categoryFromRoute,
+  );
+  const categoryRouteNeedsCanonicalRedirect = Boolean(
+    categoryRouteSlug && categoryFromRoute && categoryRouteSlug !== categoryFromRoute.slug,
   );
 
   useEffect(() => {
@@ -579,7 +588,7 @@ export default function MarketplacePage() {
   // department now gets its own title, description, canonical URL and breadcrumb
   // schema. The structured payload is memoised because it is an effect dependency and
   // this page re-renders on every keystroke and scroll.
-  const departmentUrl = selectedCategoryRecord ? `/categories/${selectedCategoryRecord.slug}` : "/marketplace";
+  const departmentUrl = selectedCategoryRecord ? getCategoryPath(selectedCategoryRecord.slug) : "/marketplace";
   const departmentSchema = useMemo(
     () =>
       selectedCategoryRecord
@@ -689,6 +698,11 @@ export default function MarketplacePage() {
     // Avoid sending a page-level mass impression event that could duplicate product views.
   }, [displayedProducts, pageLoading]);
 
+  if (categoryRouteNeedsCanonicalRedirect && categoryFromRoute) {
+    const search = searchParams.toString();
+    return <Navigate replace to={`${getCategoryPath(categoryFromRoute.slug)}${search ? `?${search}` : ""}`} />;
+  }
+
   if (categoryRouteNotFound) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] text-[#111111] dark:bg-[#121212] dark:text-[#FAF5F2]">
@@ -770,7 +784,7 @@ export default function MarketplacePage() {
                   <span className="mx-2">/</span>
                   {parentCategory ? (
                     <>
-                      <Link to={`/categories/${encodeURIComponent(parentCategory.slug)}`} className="hover:underline">{parentCategory.name}</Link>
+                      <Link to={getCategoryPath(parentCategory.slug)} className="hover:underline">{parentCategory.name}</Link>
                       <span className="mx-2">/</span>
                     </>
                   ) : <Link to="/marketplace" className="hover:underline">{t("marketplace.breadcrumbCategories")}</Link>}

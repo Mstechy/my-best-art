@@ -19,6 +19,7 @@ import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { clampDisplayAspectRatio } from "@/lib/imageHeaders";
 import { useSEO } from "@/hooks/useSEO";
 import { HOME_PAGE_SEO } from "@/lib/pageSeo";
+import { getCategoryPath } from "@/lib/categoryUrls";
 
 /**
  * The catch-all section - the one section that keeps going.
@@ -378,7 +379,7 @@ export default function LandingPage() {
             {visibleCategories.slice(0, 6).map(category => (
               <Link
                 key={category.id}
-                to={`/categories/${category.slug}`}
+                to={getCategoryPath(category.slug)}
                 className="group flex min-w-[76px] snap-start flex-col items-center gap-2 text-center sm:min-w-0"
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[#E8E8E8] bg-[#F3EEE9] transition group-hover:border-[#111111] group-hover:shadow-md dark:border-[#333333] dark:bg-[#28282B] dark:group-hover:border-[#FAF5F2]">

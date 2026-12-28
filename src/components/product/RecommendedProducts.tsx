@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useCurrency } from "@/hooks/useCurrency";
 import { supabaseKeys, useSupabaseQuery } from "@/hooks/useSupabaseQuery";
 import { getProductPath } from "@/lib/productUrls";
+import { getCategoryPath } from "@/lib/categoryUrls";
 
 interface RecItem {
   id: string;
@@ -27,7 +28,7 @@ interface RecItem {
 // this section is a compact comparison rail rather than a second catalogue.
 const PAGE_SIZE = 8;
 
-export default function RecommendedProducts({ productId, categoryId }: { productId: string; categoryId: string | null }) {
+export default function RecommendedProducts({ productId, categoryId, categorySlug }: { productId: string; categoryId: string | null; categorySlug?: string | null }) {
   const { formatPrice } = useCurrency();
   const [nearViewport, setNearViewport] = useState(false);
   const recommendationsRef = useRef<HTMLDivElement>(null);
@@ -82,7 +83,7 @@ export default function RecommendedProducts({ productId, categoryId }: { product
           <h2 className="text-sm font-bold text-[#111111] dark:text-[#FAF5F2]">More in this department</h2>
           <p className="mt-1 text-xs text-[#6E6C64] dark:text-[#A0A0A0]">Similar active listings to help you compare before you decide.</p>
         </div>
-        <Link to={categoryId ? `/categories/${categoryId}` : "/marketplace"} className="shrink-0 text-xs font-bold text-[#111111] underline-offset-4 hover:underline dark:text-[#FAF5F2]">
+        <Link to={getCategoryPath(categorySlug)} className="shrink-0 text-xs font-bold text-[#111111] underline-offset-4 hover:underline dark:text-[#FAF5F2]">
           View all
         </Link>
       </div>

@@ -1,4 +1,5 @@
 import { getProductType } from "@/lib/categoryConfig";
+import { getCategoryPath } from "@/lib/categoryUrls";
 
 export interface DiscoveryCategory {
   id: string;
@@ -37,7 +38,7 @@ export function buildMarketplaceDiscoveryHref(shortcut: Pick<DiscoveryShortcut, 
     return `/marketplace${query}`;
   }
 
-  return `/categories/${encodeURIComponent(shortcut.slug)}${query}`;
+  return `${getCategoryPath(shortcut.slug)}${query}`;
 }
 
 interface BuildMarketplaceDiscoveryArgs {

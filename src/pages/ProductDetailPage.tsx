@@ -1210,7 +1210,7 @@ export default function ProductDetailPage() {
             </div>
 
             <div>
-              <RecommendedProducts productId={product.id} categoryId={product.category_id} />
+              <RecommendedProducts productId={product.id} categoryId={product.category_id} categorySlug={category?.slug} />
             </div>
 
             <RecentlyViewed excludeId={product.id} />

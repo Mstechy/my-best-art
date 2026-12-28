@@ -1,0 +1,50 @@
+# Tradibu Implementation Progress
+
+Updated: 2026-12-28
+
+## Current batch
+
+This batch implements the first safe application changes from the master implementation order. It is limited to public category/product URL correctness and related SEO consistency. No migration, database, production, payment, or infrastructure change was made.
+
+### Root causes addressed
+
+1. The product-detail recommendation rail used `category_id` directly in its “View all” link. That produced a UUID category URL even though public department routes are slug-based.
+2. Category links were assembled independently in several public surfaces, which allowed normalization and encoding rules to drift.
+3. `/categories/:slug` accepted a category UUID or non-canonical casing but did not normalize it to the public slug route.
+
+### Changes made
+
+- Added `src/lib/categoryUrls.ts` with shared category slug normalization and canonical path generation.
+- Updated landing-page, navigation-drawer, category-drawer, discovery-shortcut, breadcrumb, and recommendation links to use the shared helper.
+- Passed the already-loaded category slug into `RecommendedProducts`; the category-id query remains unchanged and is still used only for filtering.
+- Added canonical category-route matching for legacy IDs and non-canonical slug casing; matching legacy paths now redirect with `replace` and preserve query parameters.
+- Added `src/test/categoryUrls.test.ts` covering normalized paths and the safe marketplace fallback when no slug exists.
+
+## Verification evidence
+
+Baseline before the patch:
+
+- Focused unit tests: 8 passed.
+- Public browser checks: 6 passed.
+- TypeScript typecheck: passed.
+
+After the patch:
+
+- Typecheck: passed.
+- Lint: passed with 0 errors and the repository’s existing 20 warnings.
+- Focused SEO/URL/category tests: 65 passed across 5 files.
+- Public Playwright checks: 6 passed across product surface and storefront suites.
+- Production build: passed; public page and product prerendering completed.
+
+The Playwright server logged existing Supabase fetch-fallback warnings during catalogue loading. The browser assertions recorded no console errors and the suite exited successfully.
+
+## Scope and remaining gates
+
+- Product slug-first routing and UUID compatibility remain in place; this batch did not change product database lookup or URL formats.
+- The category canonical redirect is client-side and depends on the public category query resolving. It does not claim that a category exists when the catalog is unavailable.
+- The existing migration reconciliation decision remains **DO NOT APPROVE STAGING SETUP**. No staging setup, migration replay, database inspection, or production access was performed.
+- Payment lifecycle, inventory, seller balances, RLS, and migration corrections remain outside this batch and require their previously defined evidence gates.
+
+## Recommended next implementation step
+
+Review this batch, then continue with the next explicitly approved frontend-safe item. Keep database-dependent changes blocked until the missing migration/object evidence and separately approved read-only database verification are available.
