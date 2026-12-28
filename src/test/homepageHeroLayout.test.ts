@@ -5,31 +5,31 @@ import { describe, expect, it } from "vitest";
 const landing = readFileSync(path.join(process.cwd(), "src/pages/LandingPage.tsx"), "utf8");
 
 describe("homepage hero layout contract", () => {
-  it("uses a three-column desktop hero with the existing category and hero components", () => {
-    expect(landing).toContain('import CategorySidebar from "@/components/CategorySidebar";');
-    expect(landing).toContain("<CategorySidebar");
+  it("keeps a focused full-width hero with the existing hero component", () => {
     expect(landing).toContain("<HeroSlider");
-    expect(landing).toContain("lg:grid-cols-[220px_minmax(0,1fr)_220px]");
+    expect(landing).toContain('<div className="min-w-0">');
+    expect(landing).not.toContain("CategorySidebar");
   });
 
-  it("keeps the category sidebar and promo shortcuts out of the mobile hero", () => {
-    expect(landing).toContain('className="hidden lg:block"');
-    expect(landing).toContain('className="hidden gap-3 lg:flex lg:flex-col"');
-    expect(landing).toContain('to="/marketplace?sort=flash_deals"');
-    expect(landing).toContain('to="/auth/register"');
+  it("keeps trust messaging directly below the hero", () => {
+    expect(landing).toContain('className="mt-3 border-t border-[#E8E8E8] pt-3');
+    expect(landing).toContain("home.verifiedSellers");
+    expect(landing).toContain("home.fastDelivery");
+    expect(landing).toContain("home.easyReturns");
   });
 
-  it("keeps the Flash Deals preview as a horizontal countdown rail before categories", () => {
-    expect(landing).toContain('import HorizontalScrollSection from "@/components/ui/HorizontalScrollSection";');
-    expect(landing).toContain("<HorizontalScrollSection");
-    expect(landing).toContain('className="order-1 w-full [content-visibility:auto] [contain-intrinsic-size:auto_600px]"');
-    expect(landing).toContain('className="w-full order-2 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]"');
+  it("keeps Flash Deals as a conventional responsive product grid", () => {
+    expect(landing).toContain('className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"');
+    expect(landing).toContain('className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"');
+    expect(landing).toContain("feeds.flash_deals.slice(0, 5)");
     expect(landing).toContain("flashDealEndAt: card.flashDealEndAt");
   });
 
-  it("uses a responsive category grid without horizontal overflow", () => {
-    expect(landing).toContain('className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8"');
-    expect(landing).toContain("visibleCategories.slice(0, 8)");
-    expect(landing).not.toContain("flex snap-x gap-4 overflow-x-auto pb-2 sm:grid");
+  it("uses a crafted circular category ring with real catalogue imagery", () => {
+    expect(landing).toContain('className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4"');
+    expect(landing).toContain("visibleCategories.slice(0, 6)");
+    expect(landing).toContain('rounded-full border border-[#D8D4C8]');
+    expect(landing).toContain('rounded-full border border-dashed border-[#BDB6A8]');
+    expect(landing).toContain("See the whole market");
   });
 });

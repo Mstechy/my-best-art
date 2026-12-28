@@ -12,6 +12,7 @@ interface HeroSliderProps {
   isLoading?: boolean;
   error?: unknown;
   onRetry?: () => void;
+  variant?: "overlay" | "editorial";
 }
 
 /**
@@ -85,21 +86,22 @@ function HeroCopy({
   description,
   destination,
   ctaLabel,
+  variant = "overlay",
 }: {
   badge?: string | null;
   title: string;
   description?: string | null;
   destination: string;
   ctaLabel: string;
+  variant?: "overlay" | "editorial";
 }) {
-  const ctaClassName =
-    "mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-all hover:bg-[#F6C75D] hover:shadow-lg sm:mt-5 sm:px-6 sm:py-3 sm:text-sm";
+  const ctaClassName = `mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-all hover:shadow-lg sm:mt-5 sm:px-6 sm:py-3 sm:text-sm ${variant === "editorial" ? "hover:bg-[#ff7a1a]" : "hover:bg-[#F6C75D]"}`;
   return (
-    <div className="absolute inset-0 flex items-center overflow-hidden">
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-8 md:px-12">
-        <div className="max-w-xl">
+    <div className={`absolute inset-0 flex items-center overflow-hidden ${variant === "editorial" ? "md:inset-y-0 md:left-0 md:right-auto md:w-[42%] md:bg-[#171713]" : ""}`}>
+      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-8 md:px-10">
+        <div className={`max-w-xl ${variant === "editorial" ? "md:max-w-none" : ""}`}>
           {badge ? (
-            <span className="mb-2 inline-block min-h-[18px] rounded-full bg-[#F6C75D] px-2.5 py-0.5 text-[10px] font-bold text-[#5C3A00] sm:mb-3 sm:min-h-[28px] sm:px-3 sm:py-1 sm:text-xs">
+            <span className={`mb-2 inline-block min-h-[18px] rounded-full px-2.5 py-0.5 text-[10px] font-bold sm:mb-3 sm:min-h-[28px] sm:px-3 sm:py-1 sm:text-xs ${variant === "editorial" ? "bg-[#ff7a1a] text-[#171713]" : "bg-[#F6C75D] text-[#5C3A00]"}`}>
               {badge}
             </span>
           ) : (
@@ -152,6 +154,7 @@ const HeroSlider = memo(function HeroSlider({
   isLoading,
   error,
   onRetry,
+  variant = "overlay",
 }: HeroSliderProps) {
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -239,10 +242,11 @@ const HeroSlider = memo(function HeroSlider({
   const activeIndex = current < len ? current : 0;
   const slide = pending ? null : slides[activeIndex];
   const overlayOpacity = slide?.hero_overlay_opacity ?? 0.45;
+  const editorialArtClass = "h-full w-full object-cover md:absolute md:inset-y-0 md:right-0 md:w-[58%]";
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#111111]"
+      className={`relative w-full overflow-hidden bg-[#111111] ${variant === "editorial" ? "rounded-[2px] border border-[#2C2B24] shadow-[0_18px_48px_rgba(20,20,15,0.16)]" : ""}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -255,7 +259,7 @@ const HeroSlider = memo(function HeroSlider({
     >
       {/* Slides container */}
       <div
-        className="relative aspect-[16/9] min-h-[220px] w-full sm:min-h-[260px] md:aspect-[21/9] md:min-h-[320px] lg:min-h-[340px]"
+        className={`relative w-full ${variant === "editorial" ? "aspect-[4/5] min-h-[420px] sm:aspect-[16/9] sm:min-h-[360px] md:aspect-[2.2/1] md:min-h-[360px]" : "aspect-[16/9] min-h-[220px] sm:min-h-[260px] md:aspect-[21/9] md:min-h-[320px] lg:min-h-[340px]"}`}
         style={{ backgroundColor: "#1C1C1E" }}
       >
         {pending ? [
@@ -270,10 +274,10 @@ const HeroSlider = memo(function HeroSlider({
               imageUrl={DEFAULT_HERO_IMAGE_URL}
               alt={DEFAULT_HERO_COPY.title}
               priority
-              imgClassName="h-full w-full object-cover"
+              imgClassName={variant === "editorial" ? editorialArtClass : "h-full w-full object-cover"}
             />
             <div
-              className="absolute inset-0"
+              className={`absolute inset-0 ${variant === "editorial" ? "md:left-[42%] md:w-[58%]" : ""}`}
               style={{ background: "linear-gradient(to right, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0.24) 100%)" }}
             />
             <HeroCopy
@@ -282,6 +286,7 @@ const HeroSlider = memo(function HeroSlider({
               description={DEFAULT_HERO_COPY.description}
               destination={DEFAULT_HERO_COPY.ctaLink}
               ctaLabel={DEFAULT_HERO_COPY.ctaLabel}
+              variant={variant}
             />
           </div>,
         ] : slides.map((s, index) => {
@@ -307,7 +312,7 @@ const HeroSlider = memo(function HeroSlider({
                   imageUrl={s.image_url}
                   alt={imageAlt}
                   priority={index === 0}
-                  imgClassName={`h-full w-full object-cover ${
+                  imgClassName={`${variant === "editorial" ? editorialArtClass : "h-full w-full object-cover"} ${
                     index === 0 ? "opacity-100" : "transition-opacity duration-700 " + (loadedImages.has(index) ? "opacity-100" : "opacity-0")
                   }`}
                   onLoad={() => handleImageLoad(index)}
@@ -324,7 +329,7 @@ const HeroSlider = memo(function HeroSlider({
 
               {/* Gradient overlay */}
               <div
-                className="absolute inset-0"
+                className={`absolute inset-0 ${variant === "editorial" ? "md:left-[42%] md:w-[58%]" : ""}`}
                 style={{
                   background: `linear-gradient(to right, rgba(0,0,0,${overlayOpacity + 0.2}) 0%, rgba(0,0,0,${overlayOpacity}) 50%, rgba(0,0,0,${overlayOpacity * 0.6}) 100%)`,
                 }}
@@ -338,6 +343,7 @@ const HeroSlider = memo(function HeroSlider({
                 description={s.description}
                 destination={s.hero_cta_link || `/collections/${s.slug}`}
                 ctaLabel={s.cta_label || "Shop now"}
+                variant={variant}
               />
             </div>
           );

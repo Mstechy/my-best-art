@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Package, Flame, ArrowRight, AlertCircle, RefreshCw, Store, Truck, ShieldCheck } from "lucide-react";
 import MarketplaceNavbar from "@/components/MarketplaceNavbar";
 import CartDrawer from "@/components/CartDrawer";
@@ -9,10 +9,8 @@ import SiteFooter from "@/components/SiteFooter";
 import { ProductCard } from "@/components/product/ProductCard";
 import { MasonryFeedGrid } from "@/components/product/MasonryFeedGrid";
 import HeroSlider from "@/components/HeroSlider";
-import CategorySidebar from "@/components/CategorySidebar";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import HorizontalScrollSection from "@/components/ui/HorizontalScrollSection";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useHomepageSnapshotData, FEEDS, type FeedItem } from "@/hooks/useHomepage";
@@ -119,7 +117,6 @@ export default function LandingPage() {
   const { categories, counts, categoryImages, heroSlides, heroLoading, heroReady, heroError, feeds, loading, snapshotError, retrySnapshot, snapshotFetching } = useHomepageSnapshotData();
   const { t } = useTranslation();
   const { formatPrice } = useCurrency();
-  const navigate = useNavigate();
 
   // The HTML launch shell is an out-of-flow first-paint layer. Keep it visible
   // until the hero request settles, then reveal the real interactive tree
@@ -146,10 +143,6 @@ export default function LandingPage() {
   // actually buy from - an empty department is a dead end that reads as a broken site.
   const populatedCategories = useMemo(() => categories.filter(category => (counts[category.id] ?? 0) > 0), [categories, counts]);
   const visibleCategories = useMemo(() => populatedCategories.slice(0, 8), [populatedCategories]);
-  const selectHeroCategory = useCallback((slug: string | null) => {
-    navigate(slug ? getCategoryPath(slug) : "/marketplace");
-  }, [navigate]);
-
   // â”€â”€ Home feed: masonry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Returning from a product page re-renders the feed from the IndexedDB cache and
   // puts the shopper back where they were, instead of at the top of a page they had
@@ -302,15 +295,14 @@ export default function LandingPage() {
       <h1 className="sr-only">{t("home.pageTitle")}</h1>
       <div className="border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E]">
         <Container className="py-4">
-          <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)_220px]">
-            <div className="hidden lg:block">
-              <CategorySidebar
-                selectedCategory={null}
-                onSelect={selectHeroCategory}
-                categories={populatedCategories}
-              />
+          <div className="min-w-0">
+            <div className="mb-3 flex items-end justify-between gap-4 px-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6C64] dark:text-[#A0A0A0]">
+              <span>Tradibu / the human market</span>
+              <span className="hidden sm:inline-flex items-center gap-2 tracking-[0.12em] text-[#9E6300] dark:text-[#F6C75D]">
+                <span className="h-px w-8 bg-current" aria-hidden="true" />
+                Independent commerce, better found
+              </span>
             </div>
-
             {/* One stable hero instance. It paints the bundled launch campaign
                 immediately and patches the CMS campaign into the same slide only
                 when the query resolves; there is no blank interval or random
@@ -322,25 +314,8 @@ export default function LandingPage() {
                 isLoading={heroLoading}
                 error={heroError}
                 onRetry={() => void retrySnapshot()}
+                variant="editorial"
               />
-            </div>
-
-            <div className="hidden gap-3 lg:flex lg:flex-col" aria-label="Homepage shortcuts">
-              {feeds.flash_deals.length > 0 ? (
-                <Link to="/marketplace?sort=flash_deals" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#F1D48A] bg-[#FFF4C7] p-4 text-[#5C3A00] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#6E5A1B] dark:bg-[#2A2410] dark:text-[#F6D96D]">
-                  <Flame className="h-5 w-5" aria-hidden="true" />
-                  <span><span className="block text-sm font-bold">{t("home.flashDeals")}</span><span className="mt-1 block text-xs opacity-80">{t("home.limitedTime")}</span></span>
-                </Link>
-              ) : (
-                <Link to="/marketplace?sort=newest" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#D8E6E8] bg-[#EAF6F7] p-4 text-[#17464D] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#24545A] dark:bg-[#14282B] dark:text-[#A8E5E9]">
-                  <Package className="h-5 w-5" aria-hidden="true" />
-                  <span><span className="block text-sm font-bold">{t("home.newArrivals")}</span><span className="mt-1 block text-xs opacity-80">{t("home.newArrivalsDesc")}</span></span>
-                </Link>
-              )}
-              <Link to="/auth/register" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#E5D7CF] bg-white p-4 text-[#111111] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#3A302B] dark:bg-[#24201E] dark:text-[#FAF5F2]">
-                <Store className="h-5 w-5 text-[#9E6300]" aria-hidden="true" />
-                <span><span className="block text-sm font-bold">{t("home.joinTradibu")}</span><span className="mt-1 block text-xs text-[#6E6C64] dark:text-[#B7B3A7]">{t("home.joinTradibuDesc")}</span></span>
-              </Link>
             </div>
 
           </div>
@@ -370,69 +345,66 @@ export default function LandingPage() {
         // rail until it nears the viewport, which is where the audit's ~1.1s of
         // Style & Layout was going. The intrinsic size keeps the scrollbar from
         // jumping while the real height is still unknown.
-        <HorizontalScrollSection
-          title={t("home.flashDeals")}
-          subtitle={<span className="inline-flex items-center gap-2"><Flame className="h-4 w-4 text-destructive" />{t("home.limitedTime")}</span>}
-          href="/marketplace?sort=flash_deals"
-          viewAllText={t("common.viewAll")}
-          itemWidth={220}
-          gap={12}
-          showDots
-          className="order-1 w-full [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
-        >
-            {feeds.flash_deals.map((product, index) => {
+        <Container className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]">
+          <SectionHeader title={t("home.flashDeals")} subtitle={<span className="inline-flex items-center gap-2"><Flame className="h-4 w-4 text-destructive" />{t("home.limitedTime")}</span>} href="/marketplace?sort=flash_deals" linkLabel={t("common.viewAll")} className="mb-5" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {feeds.flash_deals.slice(0, 5).map((product, index) => {
               const card = fromFeedItem(product);
               const discount = discountLabel(card.price, card.compareAtPrice);
               return (
-                <div key={product.id} className="w-[220px] shrink-0">
-                  <ProductCard
+                <ProductCard
                   key={product.id}
                   product={{ id: card.id, title: card.title, price: card.price, compareAtPrice: card.compareAtPrice, stockQuantity: card.stockQuantity, averageRating: card.averageRating, reviewCount: card.reviewCount, imageUrl: card.imageUrl, imageSmallUrl: card.imageSmallUrl, flashDealEndAt: card.flashDealEndAt, badge: discount ? { label: discount, tone: "destructive" as const } : null }}
                   formatPrice={(amount) => formatPrice(amount, card.currency)}
                   imageAspectRatio={clampDisplayAspectRatio(card.imageWidth, card.imageHeight)}
                   priority={index < 4}
                   density="marketplace"
-                  />
-                </div>
+                />
               );
             })}
-        </HorizontalScrollSection>
+          </div>
+
+        </Container>
       )}
 
       {/* Shop by Category - Grid */}
-      <Container className="w-full order-2 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+      <Container className="w-full order-1 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
         {/* Keep category discovery compact: these are navigation tokens, not
             promotional cards. The final token opens the complete department index. */}
         <SectionHeader title={t("home.shopByCategory")} subtitle={t("home.browse")} className="mb-5" />
         {loading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="flex min-w-0 flex-col items-center gap-2">
-                <div className="h-16 w-16 animate-pulse rounded-full bg-[#F3EEE9] dark:bg-[#28282B]" />
-                <div className="h-3 w-14 animate-pulse rounded bg-[#F2F3F5] dark:bg-[#202020]" />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex flex-col items-center gap-3">
+                <div className="h-24 w-24 animate-pulse rounded-full bg-[#F3EEE9] dark:bg-[#28282B]" />
+                <div className="h-3 w-20 animate-pulse rounded bg-[#F2F3F5] dark:bg-[#202020]" />
               </div>
             ))}
           </div>
         ) : visibleCategories.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-            {visibleCategories.slice(0, 8).map(category => (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+            {visibleCategories.slice(0, 6).map((category, index) => (
               <Link
                 key={category.id}
                 to={getCategoryPath(category.slug)}
-                className="group flex min-w-0 flex-col items-center gap-2 rounded-xl px-1 py-2 text-center transition hover:bg-[#F7F4EC] dark:hover:bg-[#222222]"
+                className="group flex min-w-0 flex-col items-center gap-2 text-center"
               >
-                <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[#E8E8E8] bg-[#F3EEE9] transition group-hover:border-[#111111] group-hover:shadow-md dark:border-[#333333] dark:bg-[#28282B] dark:group-hover:border-[#FAF5F2]">
-                  {categoryImages[category.id] ? <img src={categoryImages[category.id]} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" /> : <Package className="absolute inset-0 m-auto h-6 w-6 text-[#B49A75]" />}
-                </div>
-                <span className="line-clamp-2 text-[11px] font-bold leading-tight">{category.name}</span>
-                <span className="text-[10px] text-[#6E6C64] dark:text-[#A0A0A0]">{counts[category.id]}</span>
+                <span className="relative block h-24 w-24 rounded-full border border-[#D8D4C8] bg-[#F3EEE9] p-1 shadow-[0_1px_2px_rgba(20,20,15,0.04)] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:shadow-[0_12px_32px_rgba(20,20,15,0.14)] dark:border-[#4A473D] dark:bg-[#28282B]">
+                  <span className="block h-full w-full overflow-hidden rounded-full">
+                    {categoryImages[category.id] ? <img src={categoryImages[category.id]} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" /> : <Package className="m-auto h-full w-8 text-[#B49A75]" />}
+                  </span>
+                  <span className="absolute -right-1 top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-[#FAFAFA] bg-[#ff7a1a] text-[9px] font-black text-[#171713] dark:border-[#121212]">0{index + 1}</span>
+                </span>
+                <span className="line-clamp-1 text-xs font-extrabold tracking-tight text-[#14140f] dark:text-[#FAF5F2]">{category.name}</span>
+                <span className="text-[10px] text-[#6E6C64] dark:text-[#A0A0A0]">{counts[category.id]} items</span>
               </Link>
             ))}
-            <Link to="/marketplace" className="group flex min-w-[76px] snap-start flex-col items-center gap-2 text-center sm:min-w-0">
-              <span className="grid h-16 w-16 place-items-center rounded-full border border-dashed border-[#C8C8C0] text-[#555550] transition group-hover:border-[#111111] dark:border-[#444444] dark:text-[#A0A0A0] dark:group-hover:border-[#FAF5F2]">
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <Link to="/marketplace" className="group flex min-w-0 flex-col items-center gap-2 text-center">
+              <span className="grid h-24 w-24 place-items-center rounded-full border border-dashed border-[#BDB6A8] bg-[#F1EDE4] text-[#14140f] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:bg-[#fff1e6] dark:border-[#4A473D] dark:bg-[#24231F] dark:text-[#FAF5F2]">
+                <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
-              <span className="text-[11px] font-bold leading-tight">{t("home.allCategories")}</span>
+              <span className="line-clamp-1 text-xs font-extrabold tracking-tight">{t("home.allCategories")}</span>
+              <span className="text-[10px] text-[#6E6C64] dark:text-[#A0A0A0]">See the whole market</span>
             </Link>
           </div>
         ) : (
