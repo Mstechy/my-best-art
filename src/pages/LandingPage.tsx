@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Package, Flame, ArrowRight, AlertCircle, RefreshCw, Store, Truck, ShieldCheck } from "lucide-react";
 import MarketplaceNavbar from "@/components/MarketplaceNavbar";
 import CartDrawer from "@/components/CartDrawer";
@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { ProductCard } from "@/components/product/ProductCard";
 import { MasonryFeedGrid } from "@/components/product/MasonryFeedGrid";
 import HeroSlider from "@/components/HeroSlider";
+import CategorySidebar from "@/components/CategorySidebar";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
@@ -117,6 +118,7 @@ export default function LandingPage() {
   const { categories, counts, categoryImages, heroSlides, heroLoading, heroReady, heroError, feeds, loading, snapshotError, retrySnapshot, snapshotFetching } = useHomepageSnapshotData();
   const { t } = useTranslation();
   const { formatPrice } = useCurrency();
+  const navigate = useNavigate();
 
   // The HTML launch shell is an out-of-flow first-paint layer. Keep it visible
   // until the hero request settles, then reveal the real interactive tree
@@ -143,6 +145,9 @@ export default function LandingPage() {
   // actually buy from - an empty department is a dead end that reads as a broken site.
   const populatedCategories = useMemo(() => categories.filter(category => (counts[category.id] ?? 0) > 0), [categories, counts]);
   const visibleCategories = useMemo(() => populatedCategories.slice(0, 8), [populatedCategories]);
+  const selectHeroCategory = useCallback((slug: string | null) => {
+    navigate(slug ? getCategoryPath(slug) : "/marketplace");
+  }, [navigate]);
 
   // â”€â”€ Home feed: masonry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Returning from a product page re-renders the feed from the IndexedDB cache and
@@ -296,7 +301,15 @@ export default function LandingPage() {
       <h1 className="sr-only">{t("home.pageTitle")}</h1>
       <div className="border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E]">
         <Container className="py-4">
-          <div className="min-w-0">
+          <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)_220px]">
+            <div className="hidden lg:block">
+              <CategorySidebar
+                selectedCategory={null}
+                onSelect={selectHeroCategory}
+                categories={populatedCategories}
+              />
+            </div>
+
             {/* One stable hero instance. It paints the bundled launch campaign
                 immediately and patches the CMS campaign into the same slide only
                 when the query resolves; there is no blank interval or random
@@ -309,6 +322,24 @@ export default function LandingPage() {
                 error={heroError}
                 onRetry={() => void retrySnapshot()}
               />
+            </div>
+
+            <div className="hidden gap-3 lg:flex lg:flex-col" aria-label="Homepage shortcuts">
+              {feeds.flash_deals.length > 0 ? (
+                <Link to="/marketplace?sort=flash_deals" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#F1D48A] bg-[#FFF4C7] p-4 text-[#5C3A00] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#6E5A1B] dark:bg-[#2A2410] dark:text-[#F6D96D]">
+                  <Flame className="h-5 w-5" aria-hidden="true" />
+                  <span><span className="block text-sm font-bold">{t("home.flashDeals")}</span><span className="mt-1 block text-xs opacity-80">{t("home.limitedTime")}</span></span>
+                </Link>
+              ) : (
+                <Link to="/marketplace?sort=newest" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#D8E6E8] bg-[#EAF6F7] p-4 text-[#17464D] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#24545A] dark:bg-[#14282B] dark:text-[#A8E5E9]">
+                  <Package className="h-5 w-5" aria-hidden="true" />
+                  <span><span className="block text-sm font-bold">{t("home.newArrivals")}</span><span className="mt-1 block text-xs opacity-80">{t("home.newArrivalsDesc")}</span></span>
+                </Link>
+              )}
+              <Link to="/auth/register" className="group flex min-h-[146px] flex-1 flex-col justify-between rounded-2xl border border-[#E5D7CF] bg-white p-4 text-[#111111] transition hover:-translate-y-0.5 hover:shadow-md dark:border-[#3A302B] dark:bg-[#24201E] dark:text-[#FAF5F2]">
+                <Store className="h-5 w-5 text-[#9E6300]" aria-hidden="true" />
+                <span><span className="block text-sm font-bold">{t("home.joinTradibu")}</span><span className="mt-1 block text-xs text-[#6E6C64] dark:text-[#B7B3A7]">{t("home.joinTradibuDesc")}</span></span>
+              </Link>
             </div>
 
           </div>

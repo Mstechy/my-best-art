@@ -1,0 +1,21 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const landing = readFileSync(path.join(process.cwd(), "src/pages/LandingPage.tsx"), "utf8");
+
+describe("homepage hero layout contract", () => {
+  it("uses a three-column desktop hero with the existing category and hero components", () => {
+    expect(landing).toContain('import CategorySidebar from "@/components/CategorySidebar";');
+    expect(landing).toContain("<CategorySidebar");
+    expect(landing).toContain("<HeroSlider");
+    expect(landing).toContain("lg:grid-cols-[220px_minmax(0,1fr)_220px]");
+  });
+
+  it("keeps the category sidebar and promo shortcuts out of the mobile hero", () => {
+    expect(landing).toContain('className="hidden lg:block"');
+    expect(landing).toContain('className="hidden gap-3 lg:flex lg:flex-col"');
+    expect(landing).toContain('to="/marketplace?sort=flash_deals"');
+    expect(landing).toContain('to="/auth/register"');
+  });
+});

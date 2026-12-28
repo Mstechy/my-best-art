@@ -143,3 +143,28 @@ batch made their presentation rules explicit and regression-tested.
 - Shipping is still presented from the existing resolved policy row in the buy
   box; payment-time shipping quote correctness remains a separate blocked
   database/payment evidence track.
+
+## Discovery and Deals — Phase 0 and Homepage Step 1
+
+### Phase 0 contract audit
+
+- Added `docs/DISCOVERY_AND_DEALS_PHASE_0_AUDIT.md`.
+- Confirmed the combined catalogue RPC is the primary browser path and the
+  legacy ID RPC remains a compatibility fallback with different pagination and
+  filtering behavior.
+- Confirmed local SQL definitions are expected-object evidence only; deployed
+  RPC bodies, grants, and indexes remain unverified under the blocked migration
+  track.
+- Did not replace the fallback, change a database function, edit migrations, or
+  claim deployed Flash Deal eligibility.
+
+### Homepage Step 1 — three-column hero
+
+- Added the existing `CategorySidebar` to the desktop homepage hero.
+- Kept the existing `HeroSlider` and snapshot data source unchanged.
+- Added truthful Flash Deals/New Arrivals and Join Tradibu promo shortcuts using
+  existing routes; Flash Deals is shown only when the resolved feed contains
+  products.
+- Sidebar and promo tiles are hidden below the desktop breakpoint so mobile
+  remains carousel-first.
+- Added `src/test/homepageHeroLayout.test.ts` for the structural contract.
