@@ -48,3 +48,23 @@ The Playwright server logged existing Supabase fetch-fallback warnings during ca
 ## Recommended next implementation step
 
 Review this batch, then continue with the next explicitly approved frontend-safe item. Keep database-dependent changes blocked until the missing migration/object evidence and separately approved read-only database verification are available.
+
+## Batch 2 — SEO metadata and indexation policy
+
+### Issue and root cause
+
+The shared runtime SEO hook always emitted `index, follow`, including authentication, checkout, order-confirmation, dashboard, user-wishlist, missing-record, and unknown routes. Several public states also had no route-specific metadata, allowing the homepage shell metadata to persist during SPA navigation.
+
+### Implementation
+
+- Added `src/lib/seoRobots.ts` as the route indexation policy.
+- Updated `useSEO` and `useProductSEO` to apply route-aware robots directives with explicit overrides for unavailable/private states.
+- Added a global route policy for protected and unknown routes that do not mount their own SEO hook.
+- Added route metadata for public wishlists, 404 pages, and order confirmations.
+- Marked unavailable products, collections, storefronts, and invalid categories as `noindex` after their load state is known.
+
+### Tests and remaining limits
+
+- Added `src/test/seoRobots.test.ts` and extended `src/test/useSeoReconcile.test.tsx`.
+- Google Search Console and production crawler behavior remain unverified; this is runtime/static-head correctness, not proof of external indexing.
+- No database or migration changes were required. Staging remains blocked under the existing migration decision.

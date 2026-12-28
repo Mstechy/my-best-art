@@ -615,6 +615,7 @@ export default function MarketplacePage() {
     url: departmentUrl,
     type: "website",
     structuredData: departmentSchema,
+    indexable: !categoryRouteNotFound,
   });
   const selectedCategoryProducts = useMemo(
     () => products.filter(product => !selectedCategory || Boolean(selectedCategoryIds?.has(product.category_id ?? ""))),

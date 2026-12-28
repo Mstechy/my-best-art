@@ -16,6 +16,7 @@ import SiteAnalyticsTracker from "@/components/SiteAnalyticsTracker";
 import SkipLink from "@/components/SkipLink";
 import RouteLoadingFallback from "@/components/RouteLoadingFallback";
 import LandingPage from "@/pages/LandingPage";
+import { NOINDEX_ROBOTS, robotsForPath } from "@/lib/seoRobots";
 
 // Public pages - lazy load all for billion-scale bundle splitting
 // Dashboard shell is route-only; loading it with the public app would pull
@@ -145,6 +146,25 @@ function FirstPaintShellGate() {
   return null;
 }
 
+/** Keep protected and unknown SPA routes out of the search index, including
+ * routes that do not render their own SEO hook (dashboard pages and 404s). */
+function RouteIndexationPolicy() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (robotsForPath(pathname) !== NOINDEX_ROBOTS) return;
+    let tag = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.name = "robots";
+      document.head.appendChild(tag);
+    }
+    tag.content = NOINDEX_ROBOTS;
+  }, [pathname]);
+
+  return null;
+}
+
 function AppRoutes() {
   useOverlayLockWatchdog();
   return (
@@ -239,6 +259,7 @@ const App = () => (
       </AfterFirstPaint>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FirstPaintShellGate />
+        <RouteIndexationPolicy />
         {/* Rendered before any route so the WCAG 2.4.1 bypass block is the
              first focusable element on every page of the SPA. */}
         <SkipLink />

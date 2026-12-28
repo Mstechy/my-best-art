@@ -8,6 +8,7 @@ import { AlertTriangle, CheckCircle2, Clock, Package, Truck, ArrowRight, Printer
 import { toast } from "sonner";
 import { useCurrency } from "@/hooks/useCurrency";
 import { resolvePaymentReturnState } from "@/lib/paymentReturnState";
+import { useSEO } from "@/hooks/useSEO";
 
 interface OrderData {
   id: string;
@@ -35,6 +36,13 @@ export default function OrderSuccessPage() {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+
+  useSEO({
+    title: "Order confirmed",
+    description: "Your Tradibu order confirmation and delivery details.",
+    url: id ? `/order-success/${encodeURIComponent(id)}` : "/order-success",
+    indexable: false,
+  });
 
   useEffect(() => {
     if (!id) return;

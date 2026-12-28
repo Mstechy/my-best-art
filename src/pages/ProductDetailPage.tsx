@@ -308,6 +308,7 @@ export default function ProductDetailPage() {
     mpn: product?.mpn,
     condition: product?.condition,
     slug: product?.seo_slug,
+    indexable: loading || Boolean(product),
   });
 
   useEffect(() => {

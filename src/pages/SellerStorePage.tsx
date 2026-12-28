@@ -71,7 +71,7 @@ export default function SellerStorePage() {
       }),
     [id, seller?.full_name, seller?.avatar_url, store?.bio, store?.logo_url],
   );
-  useSEO(sellerSeo);
+  useSEO({ ...sellerSeo, indexable: loading || Boolean(seller) });
   const { policies, isLoading: policiesLoading, sourceLabel } = useResolvedPolicies(id, null);
 
   useEffect(() => {

@@ -158,15 +158,16 @@ export default function CollectionPage() {
   // at all, so the shell's homepage canonical was served for every collection.
   // `buildCollectionSeo` is the same builder the build-time prerenderer calls,
   // so the static file and this render agree.
-  useSEO(
-    buildCollectionSeo({
+  useSEO({
+    ...buildCollectionSeo({
       slug: slug || "",
       title: collection?.title || "Collection",
       metaTitle: collection?.meta_title,
       metaDescription: collection?.meta_description,
       description: collection?.description,
     }),
-  );
+    indexable: loading || Boolean(collection),
+  });
 
   if (loading) {
     return (

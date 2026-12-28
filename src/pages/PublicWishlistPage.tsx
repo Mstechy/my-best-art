@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import ProductImage from "@/components/product/ProductImage";
 import { useCurrency } from "@/hooks/useCurrency";
 import { getProductPath } from "@/lib/productUrls";
+import { useSEO } from "@/hooks/useSEO";
 
 interface Item {
   product: {
@@ -26,6 +27,15 @@ export default function PublicWishlistPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [ownerName, setOwnerName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+
+  useSEO({
+    title: ownerName ? `${ownerName}'s Wishlist` : "Public Wishlist",
+    description: ownerName
+      ? `${ownerName}'s saved products on Tradibu.`
+      : "A public Tradibu product wishlist.",
+    url: userId ? `/wishlist/${encodeURIComponent(userId)}` : "/wishlist",
+    indexable: false,
+  });
 
   useEffect(() => {
     if (!userId) return;

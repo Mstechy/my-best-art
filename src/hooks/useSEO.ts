@@ -8,6 +8,7 @@ import {
 } from "@/lib/productSeo";
 import { getProductPath, getProductUrl } from "@/lib/productUrls";
 import { PAGE_STRUCTURED_DATA_ID } from "@/lib/htmlHead";
+import { INDEXABLE_ROBOTS, NOINDEX_ROBOTS, robotsForPath } from "@/lib/seoRobots";
 
 interface SEOProps {
   title?: string;
@@ -19,6 +20,8 @@ interface SEOProps {
   publishedTime?: string;
   modifiedTime?: string;
   structuredData?: Record<string, unknown>;
+  /** Override the route policy for a genuine unavailable or private state. */
+  indexable?: boolean;
 }
 
 const SITE_NAME = "Tradibu";
@@ -51,6 +54,7 @@ export function useSEO({
   publishedTime,
   modifiedTime,
   structuredData,
+  indexable,
 }: SEOProps = {}) {
   useEffect(() => {
     const fullTitle = buildPageTitle(title);
@@ -64,6 +68,9 @@ export function useSEO({
     // Forgetting `url` now produces a SELF-referential canonical, which is at
     // worst a no-op and never a false duplicate claim.
     const absoluteUrl = new URL(url || currentPath(), SITE_URL).toString();
+    const robots = indexable === undefined
+      ? robotsForPath(new URL(absoluteUrl).pathname)
+      : indexable ? INDEXABLE_ROBOTS : NOINDEX_ROBOTS;
     const absoluteImage = image.startsWith("http") ? image : new URL(image, SITE_URL).toString();
     const absolutePreload = imagePreload
       ? imagePreload.startsWith("http") ? imagePreload : new URL(imagePreload, SITE_URL).toString()
@@ -107,7 +114,7 @@ export function useSEO({
     setMeta("description", description);
     setMeta("keywords", "marketplace, ecommerce, buy online, independent merchants, Paystack payments, buyer protection");
     setMeta("author", SITE_NAME);
-    setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    setMeta("robots", robots);
 
     // Open Graph
     setProperty("og:title", fullTitle);
@@ -186,7 +193,7 @@ export function useSEO({
     return () => {
       document.title = SITE_NAME;
     };
-  }, [title, description, image, imagePreload, url, type, publishedTime, modifiedTime, structuredData]);
+  }, [title, description, image, imagePreload, url, type, publishedTime, modifiedTime, structuredData, indexable]);
 }
 
 /**
@@ -208,6 +215,7 @@ export function useProductSEO({
   mpn,
   condition,
   slug,
+  indexable,
 }: {
   productName: string;
   price: number;
@@ -224,6 +232,7 @@ export function useProductSEO({
   mpn?: string | null;
   condition?: string | null;
   slug?: string | null;
+  indexable?: boolean;
 }) {
   // Price in the visitor's currency for the human-readable description is no
   // longer used here: `formatPrice` converts into whatever currency the visitor
@@ -260,5 +269,6 @@ export function useProductSEO({
     url: getProductPath({ id, seo_slug: slug }),
     type: "product",
     structuredData: buildProductJsonLd(seoInput),
+    indexable,
   });
 }

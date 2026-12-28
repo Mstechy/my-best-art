@@ -73,6 +73,11 @@ function AboutRoute() {
   return null;
 }
 
+function CheckoutRoute() {
+  useSEO({ title: "Checkout", url: "/checkout" });
+  return null;
+}
+
 afterEach(() => {
   document.head.innerHTML = "";
   vi.restoreAllMocks();
@@ -134,5 +139,11 @@ describe("useProductSEO against prerendered product HTML", () => {
     expect(jsonLdNodes().map(parse).some((node) => "@graph" in node)).toBe(true);
     expect(document.getElementById(PRODUCT_STRUCTURED_DATA_ID)).toBeNull();
     expect(document.title).toBe("About | Tradibu");
+  });
+
+  it("publishes noindex for transactional routes", () => {
+    render(<CheckoutRoute />);
+
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
   });
 });
