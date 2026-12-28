@@ -70,3 +70,33 @@ The shared runtime SEO hook always emitted `index, follow`, including authentica
 - Batch 2 verification: 68 unit test files / 375 tests passed; 2 SEO browser tests passed; 5 public accessibility browser tests passed; typecheck passed; lint passed with 0 errors and 20 existing warnings; production build passed.
 - Google Search Console and production crawler behavior remain unverified; this is runtime/static-head correctness, not proof of external indexing.
 - No database or migration changes were required. Staging remains blocked under the existing migration decision.
+
+## Batch 3 — Technical SEO completion
+
+### Issue and root cause
+
+Batch 2 had verified indexation controls but had not yet demonstrated that static prerendered category heads carried the same structured data as the React runtime, nor that titles, canonicals, social metadata, and structured data changed during client-side navigation. The repository did contain `public/robots.txt`, a sitemap index, dynamic product/storefront sitemap routes, and build-time category sitemap generation, but those delivery paths were not covered by a dedicated artifact test.
+
+### Implementation
+
+- Updated `buildDepartmentSeo()` to emit canonical `CollectionPage` and `BreadcrumbList` JSON-LD using the shared category URL helper.
+- Reused that builder from `MarketplacePage` so prerendered and runtime category structured data share one source of truth.
+- Added `src/test/technicalSeoArtifacts.test.ts` for `robots.txt`, sitemap index wiring, Vercel product/storefront rewrites, and build-time category sitemap generation.
+- Added `e2e/technical-seo-navigation.spec.ts` covering homepage → marketplace → category → product client-side navigation, including title, canonical, `og:url`, robots, `CollectionPage`, `Product`, `Offer.url`, and breadcrumb assertions.
+- Extended `src/test/pageSeoHead.test.ts` with static category structured-data parity coverage.
+
+### Verification
+
+- Full unit suite: 69 test files / 378 tests passed.
+- Technical SEO artifact tests: passed.
+- Client-side technical SEO navigation test: passed.
+- Public accessibility suite: previously 5 tests passed with axe-core.
+- Application and E2E TypeScript checks: passed.
+- Production build: passed; 23 product heads and 17 public route heads prerendered.
+- ESLint: 0 errors and 20 existing warnings.
+
+### Remaining limits
+
+- This verifies repository output and browser runtime behavior; Google Search Console, Rich Results Test, and production crawler observations remain external verification steps.
+- The sitemap product and seller children are runtime endpoints; their live production response still depends on deployed environment configuration and database availability.
+- No database, migration, production, payment, or infrastructure changes were made.

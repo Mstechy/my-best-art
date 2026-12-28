@@ -36,6 +36,7 @@ import { buildMarketplaceDiscoveryHref, buildMarketplaceDiscoveryShortcuts } fro
 import { toast } from "sonner";
 import { getProductPath } from "@/lib/productUrls";
 import { getCategoryPath, normalizeCategorySlug } from "@/lib/categoryUrls";
+import { buildDepartmentSeo } from "@/lib/pageSeo";
 
 type SellerProfilePublic = Database["public"]["Views"]["seller_profiles_public"]["Row"];
 
@@ -588,25 +589,11 @@ export default function MarketplacePage() {
   // department now gets its own title, description, canonical URL and breadcrumb
   // schema. The structured payload is memoised because it is an effect dependency and
   // this page re-renders on every keystroke and scroll.
-  const departmentUrl = selectedCategoryRecord ? getCategoryPath(selectedCategoryRecord.slug) : "/marketplace";
-  const departmentSchema = useMemo(
-    () =>
-      selectedCategoryRecord
-        ? {
-            "@type": "CollectionPage",
-            url: departmentUrl,
-            breadcrumb: {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: t("marketplace.breadcrumbHome"), item: "/" },
-                { "@type": "ListItem", position: 2, name: t("marketplace.breadcrumbCategories"), item: "/marketplace" },
-                { "@type": "ListItem", position: 3, name: selectedCategoryRecord.name },
-              ],
-            },
-          }
-        : undefined,
-    [selectedCategoryRecord, departmentUrl, t],
+  const departmentSeo = useMemo(
+    () => selectedCategoryRecord ? buildDepartmentSeo({ slug: selectedCategoryRecord.slug, name: selectedCategoryRecord.name }) : null,
+    [selectedCategoryRecord],
   );
+  const departmentUrl = departmentSeo?.url || "/marketplace";
   useSEO({
     title: selectedCategoryRecord ? selectedCategoryRecord.name : t("marketplace.title"),
     description: selectedCategoryRecord
@@ -614,7 +601,7 @@ export default function MarketplacePage() {
       : t("marketplace.defaultDescription"),
     url: departmentUrl,
     type: "website",
-    structuredData: departmentSchema,
+    structuredData: departmentSeo?.structuredData,
     indexable: !categoryRouteNotFound,
   });
   const selectedCategoryProducts = useMemo(

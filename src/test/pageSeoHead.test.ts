@@ -208,6 +208,16 @@ describe("the registry against the app it describes", () => {
     expect(CATEGORY_DESCRIPTION_TEMPLATE).toBe(en.marketplace.categoryDescription);
   });
 
+  it("gives prerendered departments the same CollectionPage breadcrumb as the runtime page", () => {
+    const department = buildDepartmentSeo({ slug: "Phones & Accessories", name: "Phones & Accessories" });
+    const schema = department.structuredData as Record<string, any>;
+    expect(department.url).toBe("/categories/phones-accessories");
+    expect(schema["@type"]).toBe("CollectionPage");
+    expect(schema.url).toBe("https://www.tradibu.com/categories/phones-accessories");
+    expect(schema.breadcrumb.itemListElement).toHaveLength(3);
+    expect(schema.breadcrumb.itemListElement[2].name).toBe("Phones & Accessories");
+  });
+
   it("holds every description that is not run through the truncator to the SERP cap", () => {
     // The builders truncate. The constants are typed by hand and reach the head
     // unfiltered, so nothing else would catch one growing past the point where

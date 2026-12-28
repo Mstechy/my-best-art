@@ -38,6 +38,7 @@ import {
   toHtmlJsonLd,
 } from "./htmlHead";
 import { META_DESCRIPTION_MAX, buildPageTitle, resolveSiteUrl, truncateText } from "./productSeo";
+import { getCategoryPath } from "./categoryUrls";
 
 const SITE_NAME = "Tradibu";
 
@@ -281,10 +282,23 @@ export function buildLegalPageDescription(fallbackTitle: string, body: string | 
  * after React mounts are the same document.
  */
 export function buildDepartmentSeo(input: { slug: string; name: string }): PageSeoInput {
+  const url = getCategoryPath(input.slug);
   return {
-    url: `/categories/${encodeURIComponent(input.slug)}`,
+    url,
     title: input.name,
     description: buildCategoryDescription(input.name),
+    structuredData: {
+      "@type": "CollectionPage",
+      url: resolveSiteUrl(url),
+      breadcrumb: {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: resolveSiteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Categories", item: resolveSiteUrl("/marketplace") },
+          { "@type": "ListItem", position: 3, name: input.name },
+        ],
+      },
+    },
   };
 }
 
