@@ -66,5 +66,7 @@ The shared runtime SEO hook always emitted `index, follow`, including authentica
 ### Tests and remaining limits
 
 - Added `src/test/seoRobots.test.ts` and extended `src/test/useSeoReconcile.test.tsx`.
+- Added `e2e/seo-metadata.spec.ts` with browser checks for indexable public routes and noindex auth/unknown routes.
+- Batch 2 verification: 68 unit test files / 375 tests passed; 2 SEO browser tests passed; 5 public accessibility browser tests passed; typecheck passed; lint passed with 0 errors and 20 existing warnings; production build passed.
 - Google Search Console and production crawler behavior remain unverified; this is runtime/static-head correctness, not proof of external indexing.
 - No database or migration changes were required. Staging remains blocked under the existing migration decision.
