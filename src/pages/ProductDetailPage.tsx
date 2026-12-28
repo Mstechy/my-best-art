@@ -40,7 +40,7 @@ import { getProductPath } from "@/lib/productUrls";
 import { useResolvedPolicies } from "@/hooks/useResolvedPolicies";
 import { countryName } from "@/lib/countries";
 import { getProductFactEntries } from "@/lib/cataloguePresentation";
-import { formatVariantAttributeLabel, getProductDetailFactKeys, getProductSurface, getVariantAttributeOrder, getVariantSelectionDescription } from "@/lib/productDetailPresentation";
+import { formatVariantAttributeLabel, getProductDetailFactKeys, getProductStockLabel, getProductSurface, getVariantAttributeOrder, getVariantSelectionDescription } from "@/lib/productDetailPresentation";
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -850,7 +850,7 @@ export default function ProductDetailPage() {
                      </div>
                      <div className="shrink-0 text-right text-xs font-semibold">
                        {!inventoryAvailable ? <span className="text-[#B42318]">Out of stock</span> : selectedVariant || !hasProductVariants ? (
-                         <span className={purchasableStock <= (product.low_stock_threshold ?? 5) ? "text-[#B42318]" : "text-[#16803C]"}>{purchasableStock <= (product.low_stock_threshold ?? 5) ? `Only ${purchasableStock} left` : "In stock"}</span>
+                         <span className={getProductStockLabel(purchasableStock, product.low_stock_threshold) === "In stock" ? "text-[#16803C]" : "text-[#B42318]"}>{getProductStockLabel(purchasableStock, product.low_stock_threshold)}</span>
                        ) : <span className="text-[#16803C]">In stock</span>}
                      </div>
                    </div>
@@ -1086,6 +1086,7 @@ export default function ProductDetailPage() {
               description={product.description}
               specs={productDetailSpecs}
               specificationsRef={specificationsRef}
+              productTitle={product.title}
             />
 
             {productDocs.length > 0 && (

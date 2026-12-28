@@ -100,3 +100,46 @@ Batch 2 had verified indexation controls but had not yet demonstrated that stati
 - This verifies repository output and browser runtime behavior; Google Search Console, Rich Results Test, and production crawler observations remain external verification steps.
 - The sitemap product and seller children are runtime endpoints; their live production response still depends on deployed environment configuration and database availability.
 - No database, migration, production, payment, or infrastructure changes were made.
+
+## Batch 4 — Product-detail quality hardening
+
+### Scope
+
+This batch stays on the existing buyer product-detail surface. It does not add
+catalogue fields, change shipping policy data, run migrations, or access a
+database. The existing product page already rendered saved category attributes,
+seller-uploaded description images, and resolved shipping policy rows; this
+batch made their presentation rules explicit and regression-tested.
+
+### Changes
+
+- Centralized low-stock presentation so a configured threshold is respected,
+  `0` stock remains **Out of stock**, and a configured threshold of `0` can
+  intentionally disable the low-stock label.
+- Centralized description-image ordering and omitted blank image URLs.
+- Added a product-title fallback alt label for seller description images when a
+  seller did not save alt text; seller-provided alt text remains authoritative.
+- Changed specification labels to semantic table row headers for screen-reader
+  navigation.
+- Updated the existing desktop/mobile product smoke test to assert the
+  seller-detail image alt contract and preserve the no-horizontal-overflow
+  check.
+
+### Verification
+
+- Focused product-detail tests: 9 passed.
+- Full unit suite: 69 test files / 381 tests passed.
+- TypeScript typecheck: passed.
+- Product-detail Playwright smoke test: 2 passed (desktop and mobile).
+- ESLint: 0 errors and the repository's existing 20 warnings.
+- No database, migration, production, payment, or infrastructure changes were
+  made.
+
+### Remaining limits
+
+- Live catalogue data determines which saved specifications and description
+  images a particular product displays; this batch does not invent missing
+  seller data.
+- Shipping is still presented from the existing resolved policy row in the buy
+  box; payment-time shipping quote correctness remains a separate blocked
+  database/payment evidence track.

@@ -42,4 +42,15 @@ describe("ProductRichDescription", () => {
     expect(screen.getByRole("button", { name: "Show full listing details" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByAltText("Listing detail")).not.toBeInTheDocument();
   });
+
+  it("uses the product title when a seller did not provide image alt text", () => {
+    render(
+      <ProductRichDescription
+        productTitle="ThinkPad T14"
+        images={[{ url: "/listing-detail.jpg", alt: null, order: 1 }]}
+      />,
+    );
+
+    expect(screen.getByAltText("ThinkPad T14 product detail image 1")).toBeInTheDocument();
+  });
 });

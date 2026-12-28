@@ -28,8 +28,11 @@ for (const viewport of [
     if (await expandDescription.count()) {
       await expandDescription.click();
     }
-    const descriptionImages = page.locator('main img[alt="Product detail description graphic"]');
+    const descriptionImages = page.locator('#product-description-images img');
     expect(await descriptionImages.count(), "seller-uploaded product detail images should render").toBeGreaterThan(0);
+    for (let index = 0; index < await descriptionImages.count(); index += 1) {
+      await expect(descriptionImages.nth(index)).toHaveAttribute("alt", /.+/);
+    }
     for (let index = 0; index < await descriptionImages.count(); index += 1) {
       const descriptionImage = descriptionImages.nth(index);
       await descriptionImage.scrollIntoViewIfNeeded();

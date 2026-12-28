@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import DescriptionImage from "./DescriptionImage";
-import { formatVariantAttributeLabel } from "@/lib/productDetailPresentation";
+import { formatVariantAttributeLabel, getProductDescriptionImageAlt, sortProductDescriptionImages } from "@/lib/productDetailPresentation";
 
 type DescImage = { url: string; alt?: string | null; order?: number };
 
@@ -10,22 +10,18 @@ export default function ProductRichDescription({
   description,
   specs,
   specificationsRef,
+  productTitle,
 }: {
   images?: DescImage[] | null;
   description?: string | null;
   specs?: Record<string, string> | null;
   specificationsRef?: React.Ref<HTMLDivElement>;
+  productTitle?: string | null;
 }) {
   const specsEntries = specs && Object.keys(specs).length > 0
     ? Object.entries(specs)
     : null;
-  const sortedImages = useMemo(
-    () => (images ?? [])
-      .filter((image) => Boolean(image.url))
-      .slice()
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-    [images],
-  );
+  const sortedImages = useMemo(() => sortProductDescriptionImages(images), [images]);
 
   const [specsOpen, setSpecsOpen] = useState(true);
   const [imagesOpen, setImagesOpen] = useState(true);
@@ -59,9 +55,9 @@ export default function ProductRichDescription({
                       key={key}
                       className={idx % 2 === 0 ? "bg-[#F9F9F8] dark:bg-[#1A1A1C]" : "bg-white dark:bg-[#1E1E1E]"}
                     >
-                      <td className="w-2/5 border-r border-[#E8E8E8] px-4 py-2.5 text-[11px] text-[#6E6C64] dark:border-[#222222] dark:text-[#A0A0A0]">
+                      <th scope="row" className="w-2/5 border-r border-[#E8E8E8] px-4 py-2.5 text-left text-[11px] font-normal text-[#6E6C64] dark:border-[#222222] dark:text-[#A0A0A0]">
                         {formatVariantAttributeLabel(key)}
-                      </td>
+                      </th>
                       {/* `break-words`: a long unbroken value (serial, URL)
                           would otherwise widen the table past the card. */}
                       <td className="break-words px-4 py-2.5 text-[11px] font-medium text-[#111111] dark:text-[#FAF5F2]">
@@ -111,7 +107,11 @@ export default function ProductRichDescription({
           {imagesOpen && (
             <div id="product-description-images" className="mt-3 flex w-full flex-col gap-3">
               {sortedImages.map((img, idx) => (
-                <DescriptionImage key={`${img.url}-${idx}`} url={img.url} alt={img.alt || undefined} />
+                <DescriptionImage
+                  key={`${img.url}-${idx}`}
+                  url={img.url}
+                  alt={getProductDescriptionImageAlt(productTitle, img.alt, idx)}
+                />
               ))}
             </div>
           )}

@@ -89,6 +89,33 @@ export function getProductDetailFactKeys(surface: ProductSurface): readonly stri
   }
 }
 
+export function getProductStockLabel(stock: number, threshold: number | null | undefined, fallbackThreshold = 5): string {
+  const quantity = Number.isFinite(stock) ? Math.max(0, stock) : 0;
+  if (quantity === 0) return "Out of stock";
+
+  const configuredThreshold = Number.isFinite(threshold) && Number(threshold) >= 0
+    ? Number(threshold)
+    : fallbackThreshold;
+  return quantity <= configuredThreshold ? `Only ${quantity} left` : "In stock";
+}
+
+export function sortProductDescriptionImages<T extends { url?: string | null; order?: number | null }>(
+  images: readonly T[] | null | undefined,
+): T[] {
+  return (images ?? [])
+    .map((image, index) => ({ image, index }))
+    .filter(({ image }) => Boolean(image.url?.trim()))
+    .sort((a, b) => (a.image.order ?? 0) - (b.image.order ?? 0) || a.index - b.index)
+    .map(({ image }) => image);
+}
+
+export function getProductDescriptionImageAlt(productTitle: string | null | undefined, alt: string | null | undefined, index: number): string {
+  const savedAlt = alt?.trim();
+  if (savedAlt) return savedAlt;
+  const title = productTitle?.trim();
+  return title ? `${title} product detail image ${index + 1}` : "Product detail description graphic";
+}
+
 /**
  * Keep variant selection in the order buyers use to compare a product type.
  * The selector still derives the actual values from real in-stock variants.
