@@ -5,7 +5,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface HorizontalScrollSectionProps {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   href?: string;
   children: ReactNode;
   itemWidth?: number;

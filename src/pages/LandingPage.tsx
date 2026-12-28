@@ -12,6 +12,7 @@ import HeroSlider from "@/components/HeroSlider";
 import CategorySidebar from "@/components/CategorySidebar";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import HorizontalScrollSection from "@/components/ui/HorizontalScrollSection";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useHomepageSnapshotData, FEEDS, type FeedItem } from "@/hooks/useHomepage";
@@ -369,30 +370,37 @@ export default function LandingPage() {
         // rail until it nears the viewport, which is where the audit's ~1.1s of
         // Style & Layout was going. The intrinsic size keeps the scrollbar from
         // jumping while the real height is still unknown.
-        <Container className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]">
-          <SectionHeader title={t("home.flashDeals")} subtitle={<span className="inline-flex items-center gap-2"><Flame className="h-4 w-4 text-destructive" />{t("home.limitedTime")}</span>} href="/marketplace?sort=flash_deals" linkLabel={t("common.viewAll")} className="mb-5" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {feeds.flash_deals.slice(0, 5).map((product, index) => {
+        <HorizontalScrollSection
+          title={t("home.flashDeals")}
+          subtitle={<span className="inline-flex items-center gap-2"><Flame className="h-4 w-4 text-destructive" />{t("home.limitedTime")}</span>}
+          href="/marketplace?sort=flash_deals"
+          viewAllText={t("common.viewAll")}
+          itemWidth={220}
+          gap={12}
+          showDots
+          className="order-1 w-full [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
+        >
+            {feeds.flash_deals.map((product, index) => {
               const card = fromFeedItem(product);
               const discount = discountLabel(card.price, card.compareAtPrice);
               return (
-                <ProductCard
+                <div key={product.id} className="w-[220px] shrink-0">
+                  <ProductCard
                   key={product.id}
                   product={{ id: card.id, title: card.title, price: card.price, compareAtPrice: card.compareAtPrice, stockQuantity: card.stockQuantity, averageRating: card.averageRating, reviewCount: card.reviewCount, imageUrl: card.imageUrl, imageSmallUrl: card.imageSmallUrl, flashDealEndAt: card.flashDealEndAt, badge: discount ? { label: discount, tone: "destructive" as const } : null }}
                   formatPrice={(amount) => formatPrice(amount, card.currency)}
                   imageAspectRatio={clampDisplayAspectRatio(card.imageWidth, card.imageHeight)}
                   priority={index < 4}
                   density="marketplace"
-                />
+                  />
+                </div>
               );
             })}
-          </div>
-
-        </Container>
+        </HorizontalScrollSection>
       )}
 
       {/* Shop by Category - Grid */}
-      <Container className="w-full order-1 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+      <Container className="w-full order-2 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
         {/* Keep category discovery compact: these are navigation tokens, not
             promotional cards. The final token opens the complete department index. */}
         <SectionHeader title={t("home.shopByCategory")} subtitle={t("home.browse")} className="mb-5" />

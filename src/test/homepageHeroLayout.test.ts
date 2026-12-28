@@ -18,4 +18,12 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain('to="/marketplace?sort=flash_deals"');
     expect(landing).toContain('to="/auth/register"');
   });
+
+  it("keeps the Flash Deals preview as a horizontal countdown rail before categories", () => {
+    expect(landing).toContain('import HorizontalScrollSection from "@/components/ui/HorizontalScrollSection";');
+    expect(landing).toContain("<HorizontalScrollSection");
+    expect(landing).toContain('className="order-1 w-full [content-visibility:auto] [contain-intrinsic-size:auto_600px]"');
+    expect(landing).toContain('className="w-full order-2 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]"');
+    expect(landing).toContain("flashDealEndAt: card.flashDealEndAt");
+  });
 });

@@ -168,3 +168,15 @@ batch made their presentation rules explicit and regression-tested.
 - Sidebar and promo tiles are hidden below the desktop breakpoint so mobile
   remains carousel-first.
 - Added `src/test/homepageHeroLayout.test.ts` for the structural contract.
+
+### Homepage Step 2 — Flash Deals countdown rail
+
+- Replaced the homepage Flash Deals grid with the existing accessible
+  `HorizontalScrollSection`.
+- Preserved the database-provided deal list, product cards, discount values, and
+  `flashDealEndAt` countdown behavior; no deal eligibility was reimplemented in
+  the browser.
+- Added visible rail arrows and dots while keeping the full Deals route at
+  `/marketplace?sort=flash_deals`.
+- Placed the rail before the category section in the homepage flow and kept the
+  section conditional on a non-empty resolved Flash Deals feed.
