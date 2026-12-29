@@ -8,9 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getCategorySchemaSummary } from "@/lib/categorySchemaRegistry";
 import { getCategoryPath } from "@/lib/categoryUrls";
+import { checkImageUpload, readImageDimensionsFromFile } from "@/lib/imageDimensions";
 
 type CategoryRecord = {
   id: string;
@@ -49,6 +51,8 @@ const EMPTY_FORM: CategoryForm = {
 const toSlug = (value: string) =>
   value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
+const CATEGORY_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
 function categoryPath(category: CategoryRecord, categories: readonly CategoryRecord[], seen = new Set<string>()): string {
   if (seen.has(category.id) || !category.parent_id) return category.name;
   const parent = categories.find((candidate) => candidate.id === category.parent_id);
@@ -72,11 +76,13 @@ function descendantsOf(categoryId: string, categories: readonly CategoryRecord[]
 }
 export default function AdminCategories() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [form, setForm] = useState<CategoryForm>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
 
   const fetchCategories = useCallback(async () => {
     setLoading(true);
@@ -117,6 +123,44 @@ export default function AdminCategories() {
   const startCreate = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+  };
+
+  const uploadCategoryImage = async (file: File) => {
+    if (!user) {
+      toast({ title: "Sign in required", description: "An administrator session is required to upload category artwork.", variant: "destructive" });
+      return;
+    }
+
+    const dimensions = await readImageDimensionsFromFile(file);
+    const check = checkImageUpload({
+      width: dimensions?.width,
+      height: dimensions?.height,
+      bytes: file.size,
+      type: file.type,
+      name: file.name,
+      maxBytes: CATEGORY_IMAGE_MAX_BYTES,
+    });
+    if (check.errors.length > 0) {
+      toast({ title: "Category image not added", description: check.errors[0], variant: "destructive" });
+      return;
+    }
+
+    setImageUploading(true);
+    const extension = check.format ?? "jpg";
+    const path = `categories/${user.id}/${Date.now()}-${toSlug(file.name.replace(/\.[^.]+$/, "")) || "category"}.${extension}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, file, {
+      contentType: file.type || "image/jpeg",
+      cacheControl: "31536000",
+      upsert: false,
+    });
+    if (error) {
+      toast({ title: "Category image upload failed", description: error.message, variant: "destructive" });
+    } else {
+      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+      setForm((current) => ({ ...current, imageUrl: data.publicUrl }));
+      toast({ title: "Category image uploaded", description: check.warnings[0] });
+    }
+    setImageUploading(false);
   };
 
   const startEdit = (category: CategoryRecord) => {
@@ -228,7 +272,16 @@ export default function AdminCategories() {
               <label className="grid gap-1.5 text-sm font-medium">Parent category<select value={form.parentId} onChange={(event) => setForm((current) => ({ ...current, parentId: event.target.value }))} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="">Top-level department</option>{parentOptions.map((category) => <option key={category.id} value={category.id}>{categoryPath(category, categories)}</option>)}</select></label>
               <div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-1.5 text-sm font-medium">Icon name<Input value={form.icon} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} placeholder="Laptop" /></label><label className="grid gap-1.5 text-sm font-medium">Sort order<Input type="number" value={form.sortOrder} onChange={(event) => setForm((current) => ({ ...current, sortOrder: event.target.value }))} /></label></div>
               <label className="grid gap-1.5 text-sm font-medium">Description<Textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="What belongs in this category?" /></label>
-              <label className="grid gap-1.5 text-sm font-medium">Image URL<Input type="url" value={form.imageUrl} onChange={(event) => setForm((current) => ({ ...current, imageUrl: event.target.value }))} placeholder="https://..." /></label>
+              <div className="grid gap-2 rounded-lg border border-border p-3">
+                <div>
+                  <p className="text-sm font-medium">Category artwork</p>
+                  <p className="mt-1 text-xs font-normal text-muted-foreground">Choose an image from your computer. Tradibu stores the uploaded image securely and uses the resulting public image automatically.</p>
+                </div>
+                {form.imageUrl && <img src={form.imageUrl} alt="Category preview" loading="lazy" decoding="async" className="h-28 w-full rounded-md object-cover" />}
+                <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={imageUploading} onChange={(event) => { const file = event.target.files?.[0]; event.currentTarget.value = ""; if (file) void uploadCategoryImage(file); }} />
+                <p className="text-xs text-muted-foreground">JPG, PNG or WebP · maximum 10 MB · use at least 800px on the shortest side.</p>
+                {imageUploading && <p className="text-xs text-primary" role="status">Uploading category artwork...</p>}
+              </div>
               <div className={`rounded-lg border p-3 text-sm ${formSchema.status === "unmapped" ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100" : "border-border bg-muted/30"}`} aria-live="polite">
                 <div className="flex flex-wrap items-center gap-2"><span className="font-medium">Listing schema</span><Badge variant={formSchema.status === "unmapped" ? "outline" : "secondary"}>{formSchema.statusLabel}</Badge></div>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -238,7 +291,7 @@ export default function AdminCategories() {
                 </p>
               </div>
               <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={form.isActive} onChange={(event) => setForm((current) => ({ ...current, isActive: event.target.checked }))} className="mt-0.5 h-4 w-4 accent-primary" /><span><span className="font-medium">Active for buyer and seller discovery</span><span className="mt-1 block text-xs text-muted-foreground">Leave inactive while the category still needs a product schema or QA.</span></span></label>
-              <div className="flex flex-wrap gap-2 pt-2"><Button type="submit" disabled={saving}>{saving ? "Saving..." : editingId ? "Save changes" : "Create category"}</Button>{editingId && <Button type="button" variant="outline" onClick={startCreate}>Cancel</Button>}</div>
+              <div className="flex flex-wrap gap-2 pt-2"><Button type="submit" disabled={saving || imageUploading}>{saving ? "Saving..." : editingId ? "Save changes" : "Create category"}</Button>{editingId && <Button type="button" variant="outline" onClick={startCreate}>Cancel</Button>}</div>
             </form>
           </CardContent>
         </Card>

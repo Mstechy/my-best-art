@@ -267,3 +267,14 @@ batch made their presentation rules explicit and regression-tested.
 - No database migration, attribute-table change, staging setup, production
   query, or schema replay was performed. A persistent versioned schema registry
   still requires the blocked migration/staging evidence gate.
+
+### Category artwork upload correction
+
+- Replaced the admin category `Image URL` text field with a direct computer-file
+  upload, preview, validation, progress state, and stored public image result.
+- The flow uses the existing `product-images` storage path and existing upload
+  policy model; it does not add a bucket, migration, or database column.
+- This is a small workflow correction, not the next overall website milestone.
+  The broader roadmap continues through catalogue discovery, buyer/seller/admin
+  journeys, payment/inventory verification, accessibility, performance, SEO, and
+  authenticated end-to-end QA.

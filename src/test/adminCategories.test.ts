@@ -22,4 +22,12 @@ describe("admin category management contract", () => {
     expect(page).not.toContain(".delete(");
     expect(page).toContain("Attribute-schema changes require a separate reviewed migration");
   });
+
+  it("uses a direct image upload instead of asking admins to find a URL", () => {
+    const page = read("src/pages/admin/AdminCategories.tsx");
+    expect(page).toContain('type="file"');
+    expect(page).toContain('storage.from("product-images").upload');
+    expect(page).toContain("getPublicUrl(path)");
+    expect(page).not.toContain('Image URL<Input type="url"');
+  });
 });
