@@ -199,3 +199,6 @@ batch made their presentation rules explicit and regression-tested.
   browsing moment; the rail is only a quick orientation cue.
 - Verified the mobile composition at 390x844 and the desktop composition at
   1440x900; no database, migration, payment, or production changes were made.
+- Corrected the light-mode accent contrast on the homepage labels after axe
+  caught it; the 5-test public accessibility suite now passes, and Lighthouse
+  reports 100 accessibility, 100 best practices, and 100 SEO on mobile.

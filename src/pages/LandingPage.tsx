@@ -298,7 +298,7 @@ export default function LandingPage() {
           {populatedCategories.length > 0 && (
             <nav aria-label={t("home.shopByCategory")} className="mb-4 -mx-1 overflow-hidden">
               <div className="flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin">
-                <span className="mr-1 shrink-0 text-[10px] font-black uppercase tracking-[0.2em] text-[#9E6300] dark:text-[#F6C75D]">
+                <span className="mr-1 shrink-0 text-[10px] font-black uppercase tracking-[0.2em] text-[#7A4A00] dark:text-[#F6C75D]">
                   {t("home.shopByCategory")}
                 </span>
                 {populatedCategories.slice(0, 6).map(category => (
@@ -312,7 +312,7 @@ export default function LandingPage() {
                 ))}
                 <Link
                   to="/marketplace"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-[#9E6300] transition hover:text-[#e0630a] dark:text-[#F6C75D] dark:hover:text-[#ff7a1a]"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-[#7A4A00] transition hover:text-[#e0630a] dark:text-[#F6C75D] dark:hover:text-[#ff7a1a]"
                 >
                   {t("home.allCategories")}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -323,7 +323,7 @@ export default function LandingPage() {
           <div className="min-w-0">
             <div className="mb-3 flex items-end justify-between gap-4 px-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6C64] dark:text-[#A0A0A0]">
               <span>Tradibu / the human market</span>
-              <span className="hidden sm:inline-flex items-center gap-2 tracking-[0.12em] text-[#9E6300] dark:text-[#F6C75D]">
+              <span className="hidden sm:inline-flex items-center gap-2 tracking-[0.12em] text-[#7A4A00] dark:text-[#F6C75D]">
                 <span className="h-px w-8 bg-current" aria-hidden="true" />
                 Independent commerce, better found
               </span>
