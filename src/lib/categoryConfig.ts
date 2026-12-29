@@ -885,7 +885,7 @@ const PRODUCT_TYPES_BY_CATEGORY: Record<string, string[]> = {
   books: ["books"], toys: ["toys"], sports: ["sports"], "auto-parts": ["automotive"], vehicles: ["vehicles"], "food-drink": ["food-drink"],
 };
 
-const normalizeCategoryKey = (category?: { name?: string | null; slug?: string | null } | null) =>
+export const normalizeCategoryKey = (category?: { name?: string | null; slug?: string | null } | null) =>
   (category?.slug || category?.name || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Restrict a category to its valid product types so unrelated form fields can

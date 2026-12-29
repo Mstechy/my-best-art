@@ -251,3 +251,19 @@ batch made their presentation rules explicit and regression-tested.
   seller fields remain a separate migration-backed schema registry task.
 - Category contract tests: 11 passed; typecheck and production build passed;
   lint has 0 errors and the repository's existing 20 warnings.
+
+### Category schema-registry readiness batch
+
+- Added a read-only `categorySchemaRegistry` projection over the existing
+  code-level category and product-type definitions. It reports whether a
+  category has a dedicated schema, a configured shared catalog schema, or no
+  mapped schema.
+- Added schema status and product-type counts to protected admin category
+  management. Unknown categories are visibly marked for schema review rather
+  than being presented as ready.
+- Added a seller-side warning for unmapped categories without blocking the
+  existing generic listing path. This preserves current behavior while making
+  the risk explicit.
+- No database migration, attribute-table change, staging setup, production
+  query, or schema replay was performed. A persistent versioned schema registry
+  still requires the blocked migration/staging evidence gate.

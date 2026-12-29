@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { getCategorySchemaSummary } from "@/lib/categorySchemaRegistry";
 import { getCategoryPath } from "@/lib/categoryUrls";
 
 type CategoryRecord = {
@@ -107,6 +108,11 @@ export default function AdminCategories() {
     const blocked = editingId ? new Set([editingId, ...descendantsOf(editingId, categories)]) : new Set<string>();
     return categories.filter((category) => !blocked.has(category.id));
   }, [categories, editingId]);
+
+  const formSchema = useMemo(
+    () => getCategorySchemaSummary({ name: form.name, slug: form.slug }),
+    [form.name, form.slug],
+  );
 
   const startCreate = () => {
     setEditingId(null);
@@ -223,6 +229,14 @@ export default function AdminCategories() {
               <div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-1.5 text-sm font-medium">Icon name<Input value={form.icon} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} placeholder="Laptop" /></label><label className="grid gap-1.5 text-sm font-medium">Sort order<Input type="number" value={form.sortOrder} onChange={(event) => setForm((current) => ({ ...current, sortOrder: event.target.value }))} /></label></div>
               <label className="grid gap-1.5 text-sm font-medium">Description<Textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="What belongs in this category?" /></label>
               <label className="grid gap-1.5 text-sm font-medium">Image URL<Input type="url" value={form.imageUrl} onChange={(event) => setForm((current) => ({ ...current, imageUrl: event.target.value }))} placeholder="https://..." /></label>
+              <div className={`rounded-lg border p-3 text-sm ${formSchema.status === "unmapped" ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100" : "border-border bg-muted/30"}`} aria-live="polite">
+                <div className="flex flex-wrap items-center gap-2"><span className="font-medium">Listing schema</span><Badge variant={formSchema.status === "unmapped" ? "outline" : "secondary"}>{formSchema.statusLabel}</Badge></div>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {formSchema.status === "unmapped"
+                    ? "This slug is not mapped to a category-specific schema. Keep the category inactive until its product types and required fields are reviewed."
+                    : `${formSchema.productTypes.length} product type${formSchema.productTypes.length === 1 ? "" : "s"} and ${formSchema.filters.length} buyer filter${formSchema.filters.length === 1 ? "" : "s"} are available from the current code registry.`}
+                </p>
+              </div>
               <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={form.isActive} onChange={(event) => setForm((current) => ({ ...current, isActive: event.target.checked }))} className="mt-0.5 h-4 w-4 accent-primary" /><span><span className="font-medium">Active for buyer and seller discovery</span><span className="mt-1 block text-xs text-muted-foreground">Leave inactive while the category still needs a product schema or QA.</span></span></label>
               <div className="flex flex-wrap gap-2 pt-2"><Button type="submit" disabled={saving}>{saving ? "Saving..." : editingId ? "Save changes" : "Create category"}</Button>{editingId && <Button type="button" variant="outline" onClick={startCreate}>Cancel</Button>}</div>
             </form>
@@ -234,8 +248,9 @@ export default function AdminCategories() {
           <CardContent className="space-y-2">
             {loading ? <div className="py-12 text-center text-sm text-muted-foreground">Loading categories...</div> : categories.length === 0 ? <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No categories found.</div> : categories.map((category) => {
               const childCount = categories.filter((candidate) => candidate.parent_id === category.id).length;
+              const schema = getCategorySchemaSummary(category);
               return <div key={category.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold text-foreground">{categoryPath(category, categories)}</p><Badge variant={category.is_active ? "secondary" : "outline"}>{category.is_active ? "Active" : "Archived"}</Badge></div><p className="mt-1 text-xs text-muted-foreground">/{category.slug} · {childCount} direct child{childCount === 1 ? "" : "ren"} · order {category.sort_order}</p></div>
+                <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold text-foreground">{categoryPath(category, categories)}</p><Badge variant={category.is_active ? "secondary" : "outline"}>{category.is_active ? "Active" : "Archived"}</Badge><Badge variant={schema.status === "unmapped" ? "outline" : "secondary"}>{schema.statusLabel}</Badge></div><p className="mt-1 text-xs text-muted-foreground">/{category.slug} · {childCount} direct child{childCount === 1 ? "" : "ren"} · {schema.productTypes.length} product type{schema.productTypes.length === 1 ? "" : "s"} · order {category.sort_order}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><Link to={getCategoryPath(category.slug)} target="_blank" className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><ExternalLink className="h-3.5 w-3.5" />View</Link><Button type="button" variant="outline" size="sm" onClick={() => startEdit(category)}><Pencil className="mr-1.5 h-3.5 w-3.5" />Edit</Button><Button type="button" variant="ghost" size="sm" onClick={() => void toggleCategory(category)} title={category.is_active ? "Archive category" : "Activate category"}>{category.is_active ? <ToggleRight className="h-5 w-5 text-primary" /> : <ToggleLeft className="h-5 w-5 text-muted-foreground" />}</Button></div>
               </div>;
             })}

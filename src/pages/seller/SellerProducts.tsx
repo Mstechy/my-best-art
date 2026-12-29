@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import { findCategoryConfig, findProductTypeConfig, getCategoryAttributes, getProductType, getProductVideos, getProductTypesForCategory, getRequiredFields, mergeCategoryAttributes } from "@/lib/categoryConfig";
+import { getCategorySchemaSummary } from "@/lib/categorySchemaRegistry";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { uploadProductImagePair, IMAGE_CACHE_CONTROL } from "@/lib/productImages";
@@ -1657,6 +1658,7 @@ export default function SellerProducts() {
 
   const selectedCategory = categories.find(c => c.id === categoryId) || null;
   const selectedCategoryConfig = findCategoryConfig(selectedCategory);
+  const selectedCategorySchema = getCategorySchemaSummary(selectedCategory);
   const selectableProductTypes = getProductTypesForCategory(selectedCategory);
   const selectedProductTypeConfig = findProductTypeConfig(selectedCategory, productTypeKey);
   const requiredSpecificationKeys = useMemo(
@@ -1930,6 +1932,11 @@ export default function SellerProducts() {
                       </SelectContent>
                     </Select>
                     <p className="mt-1 text-xs text-muted-foreground">Choose a category first so the listing can show the right product details.</p>
+                    {categoryId && selectedCategorySchema.status === "unmapped" && (
+                      <p className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+                        This category uses the general listing template. Complete schema review before activating category-specific filters or relying on specialized comparison fields.
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label htmlFor="product-type" className="text-sm font-medium text-foreground">Product Type *</label>
