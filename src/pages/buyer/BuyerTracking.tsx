@@ -42,6 +42,8 @@ export default function BuyerTracking() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOrder, setModalOrder] = useState<Order | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,13 +61,16 @@ export default function BuyerTracking() {
   useEffect(() => {
     if (!user) return;
     const fetchOrders = async () => {
-      const { data: ordersData } = await supabase
+      setLoading(true);
+      setLoadError(false);
+      const { data: ordersData, error: ordersError } = await supabase
         .from("orders").select("id,status,tracking_number,carrier,estimated_delivery,shipped_at,delivered_at,status_history,total_amount,created_at,updated_at").eq("buyer_id", user.id)
         .in("status", ["pending", "processing", "shipped", "delivered"])
         .order("updated_at", { ascending: false })
         .limit(100);
-      
-      if (!ordersData) {
+
+      if (ordersError || !ordersData) {
+        setLoadError(true);
         setOrders([]);
         setLoading(false);
         return;
@@ -125,11 +130,31 @@ export default function BuyerTracking() {
         }
       ).subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+  }, [retryNonce, user]);
 
   const filtered = orders.filter(o =>
-    !searchQuery || o.id.includes(searchQuery) || o.tracking_number?.includes(searchQuery)
+    !searchQuery.trim() || o.id.toLowerCase().includes(searchQuery.trim().toLowerCase()) || o.tracking_number?.toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
+
+  const trackSearch = () => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
+      sonnerToast.error("Enter an order ID or tracking number first.");
+      return;
+    }
+    const match = orders.find((order) => order.id.toLowerCase() === query || order.tracking_number?.toLowerCase() === query)
+      ?? filtered[0];
+    if (!match) {
+      sonnerToast.error("No matching purchase found.", { description: "Check the order ID or tracking number and try again." });
+      return;
+    }
+    setModalOrder(match);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("order", match.id);
+      return next;
+    }, { replace: true });
+  };
 
   const getStatusHistory = (history: unknown): { status: string; changed_at: string }[] => {
     if (!Array.isArray(history)) return [];
@@ -157,16 +182,25 @@ export default function BuyerTracking() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6E6C64]" />
               <input
                 value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                onKeyDown={(event) => { if (event.key === "Enter") trackSearch(); }}
                 placeholder="Enter tracking number or order ID..."
+                aria-label="Order ID or tracking number"
                 className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E8E8E8] dark:border-[#2A2A2A] bg-[#FAFAFA] dark:bg-[#111111] text-[#111111] dark:text-[#FAF5F2] text-sm placeholder-[#C0C0B8] dark:placeholder-[#555555] outline-none focus:border-[#111111] dark:focus:border-[#555555] transition-colors"
               />
             </div>
-            <button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#FAF5F2] text-white dark:text-[#111111] text-xs font-semibold hover:bg-[#2A2A2A] dark:hover:bg-[#EAE0D8] transition-colors shrink-0">
+            <button type="button" onClick={trackSearch} disabled={loading || !searchQuery.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#FAF5F2] text-white dark:text-[#111111] text-xs font-semibold hover:bg-[#2A2A2A] dark:hover:bg-[#EAE0D8] transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-50">
               <MapPin className="h-3.5 w-3.5" /> Track
             </button>
           </div>
         </div>
       </AnimatedSection>
+
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F3D7A6] bg-[#FFF8E8] px-4 py-3 text-xs text-[#7C4A03] dark:border-[#5B421B] dark:bg-[#2A2111] dark:text-[#F8D48A]" role="alert">
+          <span>We could not load your tracking history. Your orders have not been changed.</span>
+          <button type="button" onClick={() => setRetryNonce((value) => value + 1)} className="min-h-10 rounded-full border border-current px-4 font-semibold transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C75D] dark:hover:bg-white/5">Try again</button>
+        </div>
+      )}
 
       {/* Order list */}
       <AnimatedSection variant="fade-up" delay={100}>
@@ -174,6 +208,14 @@ export default function BuyerTracking() {
         {loading ? (
           <div className="flex justify-center py-12">
             <Loader2 className="h-5 w-5 animate-spin text-[#6E6C64]" />
+          </div>
+        ) : loadError ? (
+          <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] py-16" role="alert">
+            <div className="flex flex-col items-center justify-center text-center gap-3 px-6">
+              <Package className="h-7 w-7 text-[#C2410C] dark:text-[#FDBA74]" aria-hidden="true" />
+              <p className="text-sm font-bold text-[#111111] dark:text-[#FAF5F2]">Tracking is temporarily unavailable</p>
+              <button type="button" onClick={() => setRetryNonce((value) => value + 1)} className="min-h-11 rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-[#FAF5F2] dark:text-[#111111]">Try again</button>
+            </div>
           </div>
         ) : filtered.length === 0 ? (
           <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] py-16">

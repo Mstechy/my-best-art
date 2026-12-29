@@ -287,3 +287,14 @@ batch made their presentation rules explicit and regression-tested.
   empty state with a direct marketplace action.
 - Existing error and retry behavior remains unchanged; no order, payment, or
   database contract was modified.
+
+### Buyer tracking journey correction
+
+- Connected the tracking search button to the existing order-detail dialog and
+  URL state. Exact order IDs and tracking numbers open the matching purchase;
+  partial matches remain usable through the filtered result list.
+- Added Enter-key submission, no-match feedback, and a retry/error state for
+  tracking-history failures instead of presenting a failed query as an empty
+  success state.
+- The query remains buyer-scoped and bounded to the existing 100-order read;
+  no order or tracking database contract changed.
