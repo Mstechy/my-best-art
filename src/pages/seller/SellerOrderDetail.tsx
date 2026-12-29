@@ -30,12 +30,23 @@ export default function SellerOrderDetail() {
   if (query.isError) return <Card><CardContent className="py-12 text-center text-destructive">Could not load this order. Please refresh and try again.</CardContent></Card>;
   if (!order) return <Card><CardContent className="py-12 text-center text-muted-foreground">Order not found.</CardContent></Card>;
 
-  const confirmShip = async (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }) => {
+  const confirmShip = async (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }): Promise<boolean> => {
+    if (!user) return false;
     const { error } = await supabase.rpc("update_seller_order_fulfillment" as never, { p_order_id: order.id, p_status: "shipped", p_carrier: data.carrier, p_tracking_number: data.tracking_number, p_estimated_delivery: data.estimated_delivery } as never);
-    if (error) { toast({ title: "Could not mark order as shipped", description: error.message, variant: "destructive" }); return; }
-    toast({ title: "Order marked as shipped" });
+    if (error) { toast({ title: "Could not mark order as shipped", description: error.message, variant: "destructive" }); return false; }
+    const { error: notificationError } = await supabase.from("messages").insert({
+      sender_id: user.id,
+      receiver_id: order.buyer_id,
+      content: `Your order has shipped via ${data.carrier}. Tracking: ${data.tracking_number}. [order:${order.id}]`,
+    });
+    if (notificationError) {
+      toast({ title: "Order shipped; buyer notification pending", description: "The shipment was saved, but the in-app message could not be sent. The buyer can still see the tracking details from the order.", variant: "destructive" });
+    } else {
+      toast({ title: "Order marked as shipped", description: "The buyer has been notified." });
+    }
     setShipping(false);
     query.refetch();
+    return true;
   };
 
   const history = Array.isArray(order.status_history) ? order.status_history as { status?: string; changed_at?: string }[] : [];

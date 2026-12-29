@@ -21,7 +21,7 @@ interface Props {
   orderId: string;
   initialCarrier?: string | null;
   initialTracking?: string | null;
-  onConfirm: (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }) => Promise<void>;
+  onConfirm: (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }) => Promise<boolean>;
 }
 
 export default function ShipOrderDialog({ open, onOpenChange, orderId, initialCarrier, initialTracking, onConfirm }: Props) {
@@ -41,13 +41,16 @@ export default function ShipOrderDialog({ open, onOpenChange, orderId, initialCa
     }
     setErrors({});
     setSaving(true);
-    await onConfirm({
-      carrier: parsed.data.carrier,
-      tracking_number: parsed.data.tracking_number,
-      estimated_delivery: eta || null,
-    });
-    setSaving(false);
-    onOpenChange(false);
+    try {
+      const succeeded = await onConfirm({
+        carrier: parsed.data.carrier,
+        tracking_number: parsed.data.tracking_number,
+        estimated_delivery: eta || null,
+      });
+      if (succeeded) onOpenChange(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -55,7 +58,7 @@ export default function ShipOrderDialog({ open, onOpenChange, orderId, initialCa
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" /> Mark order as shipped</DialogTitle>
-          <DialogDescription>Order #{orderId.slice(0, 8)} — buyer will get a real-time notification.</DialogDescription>
+          <DialogDescription>Order #{orderId.slice(0, 8)} — tracking details are saved first, then Tradibu sends the buyer an in-app update.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div>

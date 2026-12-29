@@ -43,8 +43,8 @@ export default function SellerOrders() {
   const totalForTab = tab === "all" ? (countsQuery.data?.total ?? 0) : (counts[tab] ?? 0);
   const totalPages = Math.max(1, Math.ceil(totalForTab / PAGE_SIZE));
 
-  const confirmShip = async (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }) => {
-    if (!shipDialogOrder || !user) return;
+  const confirmShip = async (data: { carrier: string; tracking_number: string; estimated_delivery: string | null }): Promise<boolean> => {
+    if (!shipDialogOrder || !user) return false;
     const { error } = await supabase.rpc("update_seller_order_fulfillment" as never, {
       p_order_id: shipDialogOrder.id,
       p_status: "shipped",
@@ -52,17 +52,22 @@ export default function SellerOrders() {
       p_tracking_number: data.tracking_number,
       p_estimated_delivery: data.estimated_delivery,
     } as never);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    if (error) { toast({ title: "Could not mark order as shipped", description: error.message, variant: "destructive" }); return false; }
 
-    await supabase.from("messages").insert({
+    const { error: notificationError } = await supabase.from("messages").insert({
       sender_id: user.id,
       receiver_id: shipDialogOrder.buyer_id,
       content: `Your order has shipped via ${data.carrier}. Tracking: ${data.tracking_number}. [order:${shipDialogOrder.id}]`,
     });
 
-    toast({ title: "Order marked as shipped", description: "The buyer has been notified." });
+    if (notificationError) {
+      toast({ title: "Order shipped; buyer notification pending", description: "The shipment was saved, but the in-app message could not be sent. The buyer can still see the tracking details from the order.", variant: "destructive" });
+    } else {
+      toast({ title: "Order marked as shipped", description: "The buyer has been notified." });
+    }
     setShipDialogOrder(null);
     ordersQuery.refetch();
+    return true;
   };
 
   const filtered = orders.filter(o => {
