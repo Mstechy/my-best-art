@@ -143,7 +143,7 @@ export default function ProductRefCard({ productId, orderId, offerPrice, attachm
       )}
 
       {orderId && (
-        <Link to="/buyer/tracking" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:bg-muted/40 transition-colors">
+        <Link to={`/buyer/tracking?order=${encodeURIComponent(orderId)}`} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:bg-muted/40 transition-colors">
           <Truck className="h-4 w-4 text-primary" />
           <span className="text-xs font-medium text-foreground">Order #{orderId.slice(0, 8)} — Track shipment</span>
         </Link>

@@ -533,7 +533,7 @@ export default function BuyerOrders() {
                       </button>
                     )}
                     {(order.status === "shipped" || order.tracking_number) && (
-                      <Link to="/buyer/tracking">
+                      <Link to={`/buyer/tracking?order=${encodeURIComponent(order.id)}`}>
                         <button className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-[9px] font-semibold text-[#111111] dark:text-[#FAF5F2] hover:bg-[#F2F3F5] dark:hover:bg-[#111111] transition-colors">
                           <Truck className="h-2.5 w-2.5" /> Track
                         </button>
