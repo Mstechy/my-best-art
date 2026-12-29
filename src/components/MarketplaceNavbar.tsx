@@ -658,20 +658,20 @@ const MarketplaceNavbar = memo(function MarketplaceNavbar({
           )}
 
         {showPublicSecondaryNav && (
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-[#E8E8E8] pt-2 text-xs dark:border-[#222222]">
-            <Link to="/marketplace" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#111111] px-3 py-2 font-semibold text-white transition-colors hover:bg-[#2A2A2A] dark:bg-[#F6C75D] dark:text-[#111111]">
+          <div className="mt-2 flex items-center gap-1.5 overflow-x-auto scrollbar-hide border-t border-[#E8E8E8] pt-1.5 text-xs dark:border-[#222222]">
+            <Link to="/marketplace" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#111111] px-3 py-1.5 font-semibold text-white transition-colors hover:bg-[#2A2A2A] dark:bg-[#F6C75D] dark:text-[#111111]">
               {t("nav.browseCategories")}
             </Link>
-            <Link to="/marketplace?sort=flash_deals" className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
+            <Link to="/marketplace?sort=flash_deals" className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 py-1.5 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
               {t("nav.dailyDeals")}
             </Link>
-            <Link to="/marketplace?sort=newest" className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
+            <Link to="/marketplace?sort=newest" className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 py-1.5 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
               {t("nav.newDrops")}
             </Link>
-            <Link to="/marketplace?sort=best_sellers" className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
+            <Link to="/marketplace?sort=best_sellers" className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 py-1.5 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
               {t("nav.topSellers")}
             </Link>
-            <Link to="/auth/register?redirect=/seller/dashboard" className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-2 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
+            <Link to="/auth/register?redirect=/seller/dashboard" className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 py-1.5 font-medium text-[#555550] transition-colors hover:bg-[#F2F3F5] hover:text-[#111111] dark:text-[#A0A0A0] dark:hover:bg-[#222222] dark:hover:text-[#FAF5F2]">
               {t("nav.sellWithUs")}
             </Link>
             <div className="ml-auto flex shrink-0 items-center border-l border-[#E8E8E8] pl-2 dark:border-[#333333]">

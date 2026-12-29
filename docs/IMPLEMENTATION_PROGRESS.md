@@ -191,12 +191,14 @@ batch made their presentation rules explicit and regression-tested.
 - Kept the populated-category gate, real category links, category artwork, and
   full department fallback unchanged.
 
-### Homepage Step 5 - real category discovery rail
+### Homepage Step 5 - single category discovery hierarchy
 
-- Added a compact, horizontally scrollable category rail above the homepage
-  hero using the populated category feed and canonical category URL helper.
-- Kept the circular category discovery section below the hero as the richer
-  browsing moment; the rail is only a quick orientation cue.
+- Removed the duplicate category pill rail above the hero after mobile review
+  showed three competing category entry points.
+- Kept the circular category discovery section below the hero as the single
+  richer browsing moment, while the navbar retains the global category action.
+- Hid horizontal scrollbar mechanics and tightened the mobile quick-link strip
+  and trust row so the first viewport reads as header, hero, trust, browse.
 - Verified the mobile composition at 390x844 and the desktop composition at
   1440x900; no database, migration, payment, or production changes were made.
 - Corrected the light-mode accent contrast on the homepage labels after axe

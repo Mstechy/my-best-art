@@ -25,11 +25,11 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain("home.easyReturns");
   });
 
-  it("exposes real populated departments before the hero", () => {
-    expect(landing).toContain('<nav aria-label={t("home.shopByCategory")}');
-    expect(landing).toContain("populatedCategories.slice(0, 6)");
-    expect(landing).toContain("getCategoryPath(category.slug)");
-    expect(landing).toContain('to="/marketplace"');
+  it("keeps category discovery in one crafted section after the hero", () => {
+    expect(landing).not.toContain('<nav aria-label={t("home.shopByCategory")}');
+    expect(landing).not.toContain("populatedCategories.slice(0, 6)");
+    expect(landing).toContain("visibleCategories.slice(0, 6)");
+    expect(landing).toContain('rounded-full border border-[#D8D4C8]');
   });
 
   it("keeps Flash Deals as a conventional responsive product grid", () => {
