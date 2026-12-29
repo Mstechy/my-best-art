@@ -278,3 +278,12 @@ batch made their presentation rules explicit and regression-tested.
   The broader roadmap continues through catalogue discovery, buyer/seller/admin
   journeys, payment/inventory verification, accessibility, performance, SEO, and
   authenticated end-to-end QA.
+
+### Buyer dashboard state correction
+
+- Buyer KPI cards now reserve a loading state instead of briefly displaying
+  zero-valued account totals before the protected summary query returns.
+- Recent orders now have a stable loading skeleton and a useful first-order
+  empty state with a direct marketplace action.
+- Existing error and retry behavior remains unchanged; no order, payment, or
+  database contract was modified.

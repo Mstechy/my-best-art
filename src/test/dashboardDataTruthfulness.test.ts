@@ -84,6 +84,15 @@ describe("dashboard data truthfulness", () => {
     expect(migration).toContain("GRANT EXECUTE ON FUNCTION public.buyer_dashboard_summary() TO authenticated");
   });
 
+  it("does not show zero-value dashboard content while buyer data is loading", () => {
+    const dashboard = read("src/pages/buyer/BuyerDashboard.tsx");
+
+    expect(dashboard).toContain("value: loading ? null");
+    expect(dashboard).toContain('aria-label="Loading recent orders"');
+    expect(dashboard).toContain("Your order history is waiting for its first chapter.");
+    expect(dashboard).toContain('to="/marketplace"');
+  });
+
   it("retries payment against the existing orders instead of creating duplicates", () => {
     const checkout = read("src/pages/CheckoutPage.tsx");
 

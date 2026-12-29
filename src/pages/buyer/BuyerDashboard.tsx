@@ -97,21 +97,21 @@ export default function BuyerDashboard() {
   const statCards = [
     {
       label: "Active Orders",
-      value: String(stats.activeOrders),
+      value: loading ? null : String(stats.activeOrders),
       icon: ShoppingCart,
       iconBg: "bg-[#F6C75D]/10",
       iconColor: "text-[#5C3A00] dark:text-[#F6C75D]",
     },
     {
       label: "In Transit",
-      value: String(stats.inTransit),
+      value: loading ? null : String(stats.inTransit),
       icon: Truck,
       iconBg: "bg-[#3B82F6]/10",
       iconColor: "text-[#3B82F6]",
     },
     {
       label: "Total Spent",
-      value: formatPrice(stats.totalSpent),
+      value: loading ? null : formatPrice(stats.totalSpent),
       icon: DollarSign,
       iconBg: "bg-emerald-50 dark:bg-emerald-950/20",
       iconColor: "text-emerald-600 dark:text-emerald-400",
@@ -156,7 +156,8 @@ export default function BuyerDashboard() {
       )}
 
       {/* KPI Cards */}
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+      {loading && <p className="sr-only" role="status">Loading your buyer dashboard.</p>}
+      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3" aria-busy={loading}>
         {statCards.map((stat, i) => (
           <AnimatedSection
             key={stat.label}
@@ -167,7 +168,11 @@ export default function BuyerDashboard() {
             <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-4 flex items-center justify-between">
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-wider text-[#6E6C64] dark:text-[#A0A0A0]">{stat.label}</p>
-                <p className="mt-1 text-xl font-bold text-[#111111] dark:text-[#FAF5F2] tracking-tight">{stat.value}</p>
+                {stat.value === null ? (
+                  <div className="mt-2 h-6 w-20 animate-pulse rounded-md bg-[#E8E8E8] dark:bg-[#2A2A2A]" aria-hidden="true" />
+                ) : (
+                  <p className="mt-1 text-xl font-bold text-[#111111] dark:text-[#FAF5F2] tracking-tight">{stat.value}</p>
+                )}
               </div>
               <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${stat.iconBg}`}>
                 <stat.icon className={`h-4.5 w-4.5 ${stat.iconColor}`} />
@@ -232,7 +237,7 @@ export default function BuyerDashboard() {
 
           {/* Quick Actions Grid */}
           <AnimatedSection variant="fade-up" delay={200}>
-            <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5">
+            <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-[#E8E8E8] dark:border-[#222222] p-5" aria-busy={loading}>
               <p className="text-xs font-bold text-[#111111] dark:text-[#FAF5F2] mb-4">Quick Navigation</p>
               <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
                 {quickActions.map(action => (
@@ -293,8 +298,17 @@ export default function BuyerDashboard() {
                 </Link>
               </div>
 
-              {recentOrders.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#6E6C64]">No purchases logged yet.</div>
+              {loading ? (
+                <div className="space-y-2 py-2" role="status" aria-label="Loading recent orders">
+                  {["order-skeleton-1", "order-skeleton-2", "order-skeleton-3"].map((key) => <div key={key} className="h-12 animate-pulse rounded-xl bg-[#F2F3F5] dark:bg-[#111111]" />)}
+                </div>
+              ) : recentOrders.length === 0 ? (
+                <div className="py-5 text-center">
+                  <Package className="mx-auto h-7 w-7 text-[#B8B8B2] dark:text-[#777770]" aria-hidden="true" />
+                  <p className="mt-2 text-xs font-semibold text-[#111111] dark:text-[#FAF5F2]">Your order history is waiting for its first chapter.</p>
+                  <p className="mx-auto mt-1 max-w-[18rem] text-[11px] leading-relaxed text-[#6E6C64] dark:text-[#A0A0A0]">Browse independent sellers and your first purchase will appear here.</p>
+                  <Link to="/marketplace" className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#111111] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#2A2A2A] dark:bg-[#FAF5F2] dark:text-[#111111] dark:hover:bg-[#EAE0D8]">Browse products <ArrowRight className="h-3.5 w-3.5" /></Link>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {recentOrders.map(order => {
