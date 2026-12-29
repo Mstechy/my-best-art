@@ -68,7 +68,7 @@ Sources: [Baymard: homepage product breadth](https://baymard.com/research-articl
 | Campaign hero | Explain the current editorial moment | Approved CMS collection with one clear CTA | A hero that pretends to be the catalogue |
 | Flash Deals | Time-sensitive shopping | Active scheduled deals only; price, discount, expiry, stock | Ordinary products labelled as deals |
 | Evidence-backed modules | Social proof | Best sellers with delivered units; trending with real events | Zero-signal products under ranking labels |
-| Broad discovery preview | Show catalogue breadth | A small newest-first sample across live inventory | Endless pagination inside a horizontal rail |
+| Broad discovery preview | Show catalogue breadth | A small newest-first sample across live inventory; two-column grid on mobile | Endless pagination inside a horizontal rail |
 | Full catalogue | Exhaustive shopping | Search, category, filters, stable sort, and cursor pagination | Randomized or duplicated result pages |
 
 ### Same category vs different categories
@@ -88,6 +88,9 @@ verified category relationship in the response.
 
 - Flash Deals now uses the dedicated `MasonryFeedGrid`/`ProductRail` contract:
   mobile is a swipe preview, desktop keeps the existing masonry treatment.
+- The broad `Explore the market` module uses a two-column mobile grid so shoppers
+  can scan different products side by side. Only curated modules remain horizontal
+  rails.
 - Every homepage product section is capped at eight preview cards.
 - The broad newest-first section no longer fetches additional catalogue pages from
   inside the homepage. Its `View all` link remains `/marketplace?sort=newest`.

@@ -336,7 +336,10 @@ export default function LandingPage() {
         )}
       </Container>
 
-      {/* Product sections - mobile swipe previews and desktop masonry per merchandising story.
+      {/* Product sections - curated rails or a broad mobile grid, depending on the
+          merchandising job. Flash Deals, Best Sellers, and Trending are compact
+          swipe previews; Explore the market uses a two-column mobile grid so
+          different products can be scanned rather than hidden in a long carousel.
           Only a section that genuinely qualifies renders: Flash Deals needs a live
           time-boxed deal, Best Sellers needs delivered units, Trending needs real
           visits in the last 30 days. The last section is a broad discovery preview;
@@ -370,7 +373,7 @@ export default function LandingPage() {
                   renderItem={renderFeedCard}
                   loading={loading}
                   skeletonCount={RAIL_FEED_SIZE}
-                  mobileRail
+                  mobileRail={feed.key !== CATCH_ALL_FEED}
                   emptyState={
                     <div className="rounded-2xl border border-dashed border-[#D8D8D2] bg-white px-5 py-10 text-center text-sm text-[#6E6C64] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#A0A0A0]">
                       {t(feed.emptyKey)}

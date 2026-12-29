@@ -48,6 +48,11 @@ describe("homepage hero layout contract", () => {
     expect(landing).not.toContain("onLoadMore={catchAllFeed.loadMore}");
   });
 
+  it("uses a grid for broad mobile discovery and rails for curated modules", () => {
+    expect(landing).toContain("mobileRail={feed.key !== CATCH_ALL_FEED}");
+    expect(landing).toContain("Explore the market uses a two-column mobile grid");
+  });
+
   it("uses a crafted circular category ring with real catalogue imagery", () => {
     expect(landing).toContain('className="flex snap-x gap-4 overflow-x-auto scrollbar-hide pb-2 sm:grid sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6"');
     expect(landing).toContain("visibleCategories.slice(0, 6)");
