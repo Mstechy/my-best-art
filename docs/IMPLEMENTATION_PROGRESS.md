@@ -298,3 +298,14 @@ batch made their presentation rules explicit and regression-tested.
   success state.
 - The query remains buyer-scoped and bounded to the existing 100-order read;
   no order or tracking database contract changed.
+
+### Seller onboarding media correction
+
+- Removed the seller onboarding `Store logo URL` input so applicants are not
+  asked to find and paste an image link.
+- Kept legacy application logo values visible and preserved the existing RPC
+  field for compatibility. New logo uploads remain in the authenticated Seller
+  Store workflow, where the current storage path and seller-capable policy are
+  designed for them.
+- No new storage bucket or pre-approval upload policy was introduced while the
+  migration/deployment evidence gate remains blocked.

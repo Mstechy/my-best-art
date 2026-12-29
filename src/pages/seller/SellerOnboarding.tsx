@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Clock3, FileCheck2, Loader2, Send, Store, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, FileCheck2, Loader2, Send, XCircle } from "lucide-react";
 import MarketplaceNavbar from "@/components/MarketplaceNavbar";
 import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
@@ -103,7 +103,15 @@ export default function SellerOnboarding() {
       <div className="grid gap-5 md:grid-cols-2"><Field label="Business or store name" required><Input value={form.businessName} onChange={e => setForm({ ...form, businessName: e.target.value })} maxLength={120} required placeholder="Example: Adebayo Electronics" /></Field><Field label="Business phone number" required><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} maxLength={40} required placeholder="+234 …" /></Field></div>
       <Field label="Business location" required><Input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} maxLength={160} required placeholder="City, state, Nigeria" /></Field>
       <Field label="Business description" required hint={`${form.description.length}/1000 · at least 20 characters`}><Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} maxLength={1000} minLength={20} required placeholder="What do you sell, and what should buyers know about your business?" /></Field>
-      <Field label="Store logo URL" hint="Optional. You can also add the logo later in Store Profile."><Input value={form.logoUrl} onChange={e => setForm({ ...form, logoUrl: e.target.value })} maxLength={1000} type="url" placeholder="https://…" /></Field>
+      <div className="rounded-xl border border-border bg-muted/20 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium">Store logo</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">You do not need to find or paste an image link here. Upload your logo from Store Profile after seller approval.</p>
+          </div>
+          {form.logoUrl && <img src={form.logoUrl} alt="Current store logo" loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" />}
+        </div>
+      </div>
       <div><p className="text-sm font-medium">Product categories <span className="text-muted-foreground">(optional, choose all that apply)</span></p><div className="mt-3 grid gap-2 sm:grid-cols-2">{categories.map(category => <label key={category.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm transition-colors ${form.categoryIds.includes(category.id) ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}><input type="checkbox" checked={form.categoryIds.includes(category.id)} onChange={() => toggleCategory(category.id)} className="h-4 w-4 accent-primary" />{category.name}</label>)}</div>{selectedCategoryNames.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Selected: {selectedCategoryNames.join(", ")}</p>}</div>
       <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-muted-foreground">By submitting, you agree to follow the <Link className="underline" to="/seller-agreement">Seller Agreement</Link> and keep listing information accurate.</p><Button type="submit" disabled={submitting} className="gap-2">{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{submitting ? "Submitting…" : application ? "Resubmit application" : "Submit application"}</Button></div>
     </form></CardContent></Card> : null}
