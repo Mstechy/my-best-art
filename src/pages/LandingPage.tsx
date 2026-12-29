@@ -288,12 +288,13 @@ export default function LandingPage() {
           </div>
         </Container>
       )}
-      {/* Public homepage opening: identity, hero, then one category discovery block. */}
+      {/* Public homepage opening: mobile department discovery, then the campaign;
+          desktop keeps the editorial hero-first composition. */}
       {/* Single H1 for the page. Visually hidden so the hero design is untouched,
           but present for crawlers and screen readers (the hero artwork already
           states the value proposition visually). */}
       <h1 className="sr-only">{t("home.pageTitle")}</h1>
-      <div className="border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E]">
+      <div className="order-1 border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E] md:order-0">
         <Container className="py-4">
           <div className="min-w-0">
             <div className="mb-3 flex items-end justify-between gap-4 px-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6C64] dark:text-[#A0A0A0]">
@@ -367,27 +368,28 @@ export default function LandingPage() {
         </Container>
       )}
 
-      {/* Shop by Category - Grid */}
-      <Container className="w-full order-1 py-8 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+      {/* Shop by Category - one real-data department rail on phones, a grid on
+          wider screens. It is the only homepage department discovery block. */}
+      <Container className="order-0 w-full py-5 [content-visibility:auto] [contain-intrinsic-size:auto_320px] md:order-1 md:py-8">
         {/* Keep category discovery compact: these are navigation tokens, not
             promotional cards. The final token opens the complete department index. */}
         <SectionHeader title={t("home.shopByCategory")} subtitle={t("home.browse")} className="mb-5" />
         {loading ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+          <div className="flex snap-x gap-4 overflow-x-auto scrollbar-hide pb-2 sm:grid sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="flex flex-col items-center gap-3">
+              <div key={index} className="flex w-[132px] shrink-0 flex-col items-center gap-3 sm:w-auto sm:shrink">
                 <div className="h-24 w-24 animate-pulse rounded-full bg-[#F3EEE9] dark:bg-[#28282B]" />
                 <div className="h-3 w-20 animate-pulse rounded bg-[#F2F3F5] dark:bg-[#202020]" />
               </div>
             ))}
           </div>
         ) : visibleCategories.length ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+          <div className="flex snap-x gap-4 overflow-x-auto scrollbar-hide pb-2 sm:grid sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6">
             {visibleCategories.slice(0, 6).map((category, index) => (
               <Link
                 key={category.id}
                 to={getCategoryPath(category.slug)}
-                className="group flex min-w-0 flex-col items-center gap-2 text-center"
+                className="group flex w-[132px] shrink-0 flex-col items-center gap-2 text-center sm:w-auto sm:shrink"
               >
                 <span className="relative block h-24 w-24 rounded-full border border-[#D8D4C8] bg-[#F3EEE9] p-1 shadow-[0_1px_2px_rgba(20,20,15,0.04)] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:shadow-[0_12px_32px_rgba(20,20,15,0.14)] dark:border-[#4A473D] dark:bg-[#28282B]">
                   <span className="block h-full w-full overflow-hidden rounded-full">
@@ -399,7 +401,7 @@ export default function LandingPage() {
                 <span className="text-[10px] text-[#6E6C64] dark:text-[#A0A0A0]">{counts[category.id]} items</span>
               </Link>
             ))}
-            <Link to="/marketplace" className="group flex min-w-0 flex-col items-center gap-2 text-center">
+            <Link to="/marketplace" className="group flex w-[132px] shrink-0 flex-col items-center gap-2 text-center sm:w-auto sm:shrink">
               <span className="grid h-24 w-24 place-items-center rounded-full border border-dashed border-[#BDB6A8] bg-[#F1EDE4] text-[#14140f] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:bg-[#fff1e6] dark:border-[#4A473D] dark:bg-[#24231F] dark:text-[#FAF5F2]">
                 <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>

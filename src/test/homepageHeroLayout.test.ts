@@ -25,10 +25,12 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain("home.easyReturns");
   });
 
-  it("keeps category discovery in one crafted section after the hero", () => {
+  it("keeps one crafted category section and puts it before the campaign on phones", () => {
     expect(landing).not.toContain('<nav aria-label={t("home.shopByCategory")}');
     expect(landing).not.toContain("populatedCategories.slice(0, 6)");
     expect(landing).toContain("visibleCategories.slice(0, 6)");
+    expect(landing).toContain("order-0 w-full py-5");
+    expect(landing).toContain("order-1 border-b border-[#E8E8E8]");
     expect(landing).toContain('rounded-full border border-[#D8D4C8]');
   });
 
@@ -40,7 +42,7 @@ describe("homepage hero layout contract", () => {
   });
 
   it("uses a crafted circular category ring with real catalogue imagery", () => {
-    expect(landing).toContain('className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4"');
+    expect(landing).toContain('className="flex snap-x gap-4 overflow-x-auto scrollbar-hide pb-2 sm:grid sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6"');
     expect(landing).toContain("visibleCategories.slice(0, 6)");
     expect(landing).toContain('rounded-full border border-[#D8D4C8]');
     expect(landing).toContain('rounded-full border border-dashed border-[#BDB6A8]');
