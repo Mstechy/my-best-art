@@ -2,12 +2,11 @@ import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Wallet, DollarSign, ArrowUpRight, Clock, TrendingUp } from "lucide-react";
+import { Wallet, DollarSign, Clock, TrendingUp } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
 import EmptyState from "@/components/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface WalletTx {
@@ -27,17 +26,9 @@ const TYPE_BADGE: Record<string, string> = {
   refund: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
-/**
- * Minimum withdrawable balance, in naira. Named so the threshold and the message
- * that announces it cannot drift apart, and so no raw number is ever shown to a
- * seller without its currency.
- */
-const MIN_PAYOUT = 10;
-
 export default function SellerWallet() {
   const { formatPrice } = useCurrency();
   const { user } = useAuth();
-  const { toast } = useToast();
   const [available, setAvailable] = useState(0);
   const [pending, setPending] = useState(0);
   const [totalEarned, setTotalEarned] = useState(0);
@@ -99,15 +90,6 @@ export default function SellerWallet() {
     { id: "withdrawal", label: "Payouts" },
   ];
 
-  const handleWithdraw = () => {
-    if (available < MIN_PAYOUT) {
-      // The threshold is an naira amount; say so in the visitor's own currency.
-      toast({ title: `Minimum payout is ${formatPrice(MIN_PAYOUT)}`, description: `Reach ${formatPrice(MIN_PAYOUT)} in available balance to request a withdrawal.`, variant: "destructive" });
-      return;
-    }
-    toast({ title: "Payout requested", description: "Your withdrawal will be processed within 1–3 business days." });
-  };
-
   return (
     <div className="space-y-6">
       <AnimatedSection variant="fade-up">
@@ -116,10 +98,14 @@ export default function SellerWallet() {
             <h1 className="font-display text-3xl font-bold text-foreground">Wallet</h1>
             <p className="mt-1 text-muted-foreground">Your earnings and withdrawal management</p>
           </div>
-          <Button onClick={handleWithdraw} disabled={available < MIN_PAYOUT}
-            className="gap-2 gradient-seller text-primary-foreground shadow-glow-seller disabled:opacity-50">
-            <ArrowUpRight className="h-4 w-4" /> Request Payout
+          <Button type="button" disabled aria-describedby="payout-status"
+            className="gap-2 gradient-seller text-primary-foreground shadow-glow-seller disabled:opacity-60">
+            <Clock className="h-4 w-4" /> Payouts unavailable
           </Button>
+        </div>
+        <div id="payout-status" role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="font-semibold">Payout requests are not connected yet.</p>
+          <p className="mt-1 leading-relaxed">Your available balance remains recorded here. Payouts will become available after Tradibu adds a verified payout request workflow with a payout method, approval state, and transaction reference.</p>
         </div>
       </AnimatedSection>
 
