@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { Loader2, Package, RefreshCw } from "lucide-react";
 
+import { ProductRail } from "@/components/product/ProductRail";
 import InfiniteScrollTrigger from "@/components/ui/InfiniteScrollTrigger";
 import {
   ESTIMATED_CARD_BODY_HEIGHT,
@@ -154,25 +155,7 @@ export function MasonryFeedGrid<T extends MasonryFeedItem>({
     <div ref={containerRef} className={cn("w-full", className)}>
       {showSkeletons ? (
         useMobileRail ? (
-          <div
-            role="list"
-            aria-label={label}
-            data-feed-layout="mobile-rail"
-            className="flex snap-x gap-3 overflow-x-auto scrollbar-hide pb-2"
-          >
-            {Array.from({ length: Math.min(skeletonCount, 4) }).map((_, index) => (
-              <div key={index} role="listitem" aria-hidden="true" className="w-[72vw] max-w-[270px] shrink-0 snap-start">
-                <div className={SKELETON_TILE_CLASS}>
-                  <div className="w-full bg-muted" style={{ aspectRatio: SKELETON_RATIOS[index % SKELETON_RATIOS.length] }} />
-                  <div className="space-y-2 p-3" style={{ height: ESTIMATED_CARD_BODY_HEIGHT }}>
-                    <div className="h-3 w-3/4 rounded bg-muted" />
-                    <div className="h-4 w-1/3 rounded bg-muted" />
-                    <div className="h-3 w-1/2 rounded bg-muted" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <ProductRail items={uniqueItems} label={label} loading skeletonCount={skeletonCount} renderItem={renderItem} />
         ) : (
           <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
             {Array.from({ length: columnCount }).map((_, columnIndex) => (
@@ -236,18 +219,7 @@ export function MasonryFeedGrid<T extends MasonryFeedItem>({
            product title as its text, so every tile is identifiable without relying
            on its position. */
         useMobileRail ? (
-          <div
-            role="list"
-            aria-label={label}
-            data-feed-layout="mobile-rail"
-            className="flex snap-x gap-3 overflow-x-auto scrollbar-hide pb-2"
-          >
-            {uniqueItems.map((item, index) => (
-              <div key={item.id} role="listitem" className="w-[72vw] max-w-[270px] shrink-0 snap-start">
-                {renderItem(item, index, { priority: index < 2 })}
-              </div>
-            ))}
-          </div>
+          <ProductRail items={uniqueItems} label={label} renderItem={renderItem} />
         ) : (
           <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
             {placement.columns.map((column, columnIndex) => (

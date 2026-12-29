@@ -218,3 +218,8 @@ batch made their presentation rules explicit and regression-tested.
   or padded for layout purposes.
 - Verified the changed composition at 390x844 and 1440x900 and recorded the
   local rendered evidence in `test-results/homepage-mobile-rail-evidence.json`.
+- Extracted the rail behavior into the dedicated `ProductRail` component named
+  by the discovery PRD; `MasonryFeedGrid` now owns desktop masonry concerns while
+  the full marketplace remains on its catalogue grid path.
+- Rechecked the extracted component's loading and resolved states, preserving
+  the existing screen-reader-hidden skeletons and priority loading behavior.
