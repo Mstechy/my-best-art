@@ -226,3 +226,28 @@ batch made their presentation rules explicit and regression-tested.
 - Added the PRD's responsive/count regression matrix for 320, 375, 390, 768,
   and 1024px plus 0, 1, 5, 6, and 24-item feeds; the rail never pads with
   duplicate or invented products.
+
+### Homepage Step 7 - broad mobile discovery grid
+
+- Kept horizontal rails for genuinely curated modules such as Flash Deals,
+  Best Sellers, and Trending.
+- Changed the broad `Explore the market` module to a two-column mobile grid so
+  shoppers can compare different products side by side instead of swiping
+  through the entire broad feed.
+- Verified the mobile result visually at 390x844; no horizontal page overflow.
+- Focused regression tests: 29 passed; public Playwright + axe checks: 5
+  passed; typecheck and production build passed.
+
+### Category taxonomy and management batch
+
+- Added `docs/CATEGORY_TAXONOMY_AND_MANAGEMENT_RESEARCH.md` with current 2026
+  competitor evidence and the decision to keep Computers, Consumer Electronics,
+  Phones & Tablets, Watches, and Smartwatches as distinct product contexts.
+- Added protected `/admin/categories` management for category metadata,
+  hierarchy, slugs, descriptions, images, ordering, activation and archival.
+- Prevented circular parents and prevented archiving a parent with active child
+  categories. Categories are never deleted from this surface.
+- No arbitrary product-attribute schema editor was added: category-specific
+  seller fields remain a separate migration-backed schema registry task.
+- Category contract tests: 11 passed; typecheck and production build passed;
+  lint has 0 errors and the repository's existing 20 warnings.
