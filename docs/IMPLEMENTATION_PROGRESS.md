@@ -1,6 +1,6 @@
 # Tradibu Implementation Progress
 
-Updated: 2026-12-28
+Updated: 2026-12-29
 
 ## Current batch
 
@@ -190,3 +190,12 @@ batch made their presentation rules explicit and regression-tested.
   it no longer requires horizontal scrolling on phones.
 - Kept the populated-category gate, real category links, category artwork, and
   full department fallback unchanged.
+
+### Homepage Step 5 - real category discovery rail
+
+- Added a compact, horizontally scrollable category rail above the homepage
+  hero using the populated category feed and canonical category URL helper.
+- Kept the circular category discovery section below the hero as the richer
+  browsing moment; the rail is only a quick orientation cue.
+- Verified the mobile composition at 390x844 and the desktop composition at
+  1440x900; no database, migration, payment, or production changes were made.

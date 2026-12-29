@@ -25,6 +25,13 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain("home.easyReturns");
   });
 
+  it("exposes real populated departments before the hero", () => {
+    expect(landing).toContain('<nav aria-label={t("home.shopByCategory")}');
+    expect(landing).toContain("populatedCategories.slice(0, 6)");
+    expect(landing).toContain("getCategoryPath(category.slug)");
+    expect(landing).toContain('to="/marketplace"');
+  });
+
   it("keeps Flash Deals as a conventional responsive product grid", () => {
     expect(landing).toContain('className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"');
     expect(landing).toContain('className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"');

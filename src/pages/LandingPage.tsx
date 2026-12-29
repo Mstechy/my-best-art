@@ -295,6 +295,31 @@ export default function LandingPage() {
       <h1 className="sr-only">{t("home.pageTitle")}</h1>
       <div className="border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E]">
         <Container className="py-4">
+          {populatedCategories.length > 0 && (
+            <nav aria-label={t("home.shopByCategory")} className="mb-4 -mx-1 overflow-hidden">
+              <div className="flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin">
+                <span className="mr-1 shrink-0 text-[10px] font-black uppercase tracking-[0.2em] text-[#9E6300] dark:text-[#F6C75D]">
+                  {t("home.shopByCategory")}
+                </span>
+                {populatedCategories.slice(0, 6).map(category => (
+                  <Link
+                    key={category.id}
+                    to={getCategoryPath(category.slug)}
+                    className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-[#D8D4C8] bg-white px-3 text-xs font-semibold text-[#33322B] transition hover:border-[#ff7a1a] hover:bg-[#fff1e6] dark:border-[#4A473D] dark:bg-[#24231F] dark:text-[#FAF5F2] dark:hover:border-[#F6C75D] dark:hover:bg-[#2A2410]"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+                <Link
+                  to="/marketplace"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-[#9E6300] transition hover:text-[#e0630a] dark:text-[#F6C75D] dark:hover:text-[#ff7a1a]"
+                >
+                  {t("home.allCategories")}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </nav>
+          )}
           <div className="min-w-0">
             <div className="mb-3 flex items-end justify-between gap-4 px-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6C64] dark:text-[#A0A0A0]">
               <span>Tradibu / the human market</span>
