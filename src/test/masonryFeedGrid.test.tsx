@@ -43,6 +43,13 @@ describe("MasonryFeedGrid", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("uses a single swipe rail on phone-sized home previews", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    const { container } = renderGrid({ mobileRail: true });
+    expect(container.querySelector('[data-feed-layout="mobile-rail"]')).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("shows sized skeletons while the first page loads", () => {
     const { container } = renderGrid({ items: [], loading: true, skeletonCount: 8 });
     // The skeleton boxes carry a reserved ratio, so the page height is already

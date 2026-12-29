@@ -414,7 +414,7 @@ export default function LandingPage() {
         )}
       </Container>
 
-      {/* Product sections - a masonry (waterfall) feed per merchandising story.
+      {/* Product sections - mobile swipe previews and desktop masonry per merchandising story.
           Only a section that genuinely qualifies renders: Flash Deals needs a live
           time-boxed deal, Best Sellers needs delivered units, Trending needs real
           visits in the last 30 days. The last section is the catch-all, so every
@@ -461,6 +461,7 @@ export default function LandingPage() {
                   onRetry={isCatchAll ? catchAllFeed.retry : undefined}
                   hasMore={isCatchAll ? catchAllFeed.hasMore : false}
                   onLoadMore={isCatchAll ? catchAllFeed.loadMore : undefined}
+                  mobileRail
                   emptyState={
                     <div className="rounded-2xl border border-dashed border-[#D8D8D2] bg-white px-5 py-10 text-center text-sm text-[#6E6C64] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#A0A0A0]">
                       {t(feed.emptyKey)}

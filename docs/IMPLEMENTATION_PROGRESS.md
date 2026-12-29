@@ -204,3 +204,17 @@ batch made their presentation rules explicit and regression-tested.
 - Corrected the light-mode accent contrast on the homepage labels after axe
   caught it; the 5-test public accessibility suite now passes, and Lighthouse
   reports 100 accessibility, 100 best practices, and 100 SEO on mobile.
+
+### Homepage Step 6 - mobile discovery rails
+
+- Changed homepage product previews to a single horizontal swipe rail on
+  phone-sized viewports, with snap behavior and a partial next-card cue so the
+  feed reads as intentionally browsable rather than as a compressed desktop
+  grid.
+- Preserved the desktop masonry presentation and the separate two-column grid
+  contract on the full `/marketplace` results page.
+- Kept the existing resolved product feeds, query behavior, product cards,
+  loading path, empty path, and error path unchanged; no products were invented
+  or padded for layout purposes.
+- Verified the changed composition at 390x844 and 1440x900 and recorded the
+  local rendered evidence in `test-results/homepage-mobile-rail-evidence.json`.

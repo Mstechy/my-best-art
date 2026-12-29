@@ -46,4 +46,9 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain('rounded-full border border-dashed border-[#BDB6A8]');
     expect(landing).toContain("See the whole market");
   });
+
+  it("uses mobile swipe previews while preserving desktop feed layout", () => {
+    expect(landing).toContain("<MasonryFeedGrid");
+    expect(landing).toContain("mobileRail");
+  });
 });

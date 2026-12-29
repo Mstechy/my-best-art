@@ -38,6 +38,8 @@ type MasonryFeedGridProps<T extends MasonryFeedItem> = {
   skeletonCount?: number;
   emptyState?: ReactNode;
   className?: string;
+  /** Render homepage previews as a swipe rail on phone-sized viewports. */
+  mobileRail?: boolean;
 };
 
 /**
@@ -109,9 +111,11 @@ export function MasonryFeedGrid<T extends MasonryFeedItem>({
   skeletonCount = 10,
   emptyState,
   className,
+  mobileRail = false,
 }: MasonryFeedGridProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { columnCount, gutter, columnWidth } = useMasonryViewport(containerRef);
+  const useMobileRail = mobileRail && columnCount <= 2;
 
   // Filtered by identity, so a retry that re-returns an overlapping window - or a
   // page boundary that repeats a product - can never render two tiles for one
@@ -149,33 +153,55 @@ export function MasonryFeedGrid<T extends MasonryFeedItem>({
   return (
     <div ref={containerRef} className={cn("w-full", className)}>
       {showSkeletons ? (
-        <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
-          {Array.from({ length: columnCount }).map((_, columnIndex) => (
-            <li
-              key={`skeleton-${columnIndex}`}
-              role="presentation"
-              className="flex min-w-0 flex-1 flex-col"
-              style={{ rowGap: `${gutter}px` }}
-            >
-              {Array.from({ length: Math.ceil(skeletonCount / columnCount) }).map((__, index) => (
-                <div key={index} aria-hidden="true" className={SKELETON_TILE_CLASS}>
-                  <div className="w-full bg-muted" style={{ aspectRatio: SKELETON_RATIOS[(columnIndex + index) % SKELETON_RATIOS.length] }} />
-                  {/* The body reserves EXACTLY the height a real card body reserves.
-                      Two bars alone were ~60px against a real 132px body, so a full
-                      page of skeletons was ~900px shorter than the page that replaced
-                      it - measured as +0.048 CLS on a 390px phone. Matching the real
-                      height is what removes the shift; matching the TILE COUNT alone
-                      does not. */}
+        useMobileRail ? (
+          <div
+            role="list"
+            aria-label={label}
+            data-feed-layout="mobile-rail"
+            className="flex snap-x gap-3 overflow-x-auto scrollbar-hide pb-2"
+          >
+            {Array.from({ length: Math.min(skeletonCount, 4) }).map((_, index) => (
+              <div key={index} role="listitem" aria-hidden="true" className="w-[72vw] max-w-[270px] shrink-0 snap-start">
+                <div className={SKELETON_TILE_CLASS}>
+                  <div className="w-full bg-muted" style={{ aspectRatio: SKELETON_RATIOS[index % SKELETON_RATIOS.length] }} />
                   <div className="space-y-2 p-3" style={{ height: ESTIMATED_CARD_BODY_HEIGHT }}>
                     <div className="h-3 w-3/4 rounded bg-muted" />
                     <div className="h-4 w-1/3 rounded bg-muted" />
                     <div className="h-3 w-1/2 rounded bg-muted" />
                   </div>
                 </div>
-              ))}
-            </li>
-          ))}
-        </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
+            {Array.from({ length: columnCount }).map((_, columnIndex) => (
+              <li
+                key={`skeleton-${columnIndex}`}
+                role="presentation"
+                className="flex min-w-0 flex-1 flex-col"
+                style={{ rowGap: `${gutter}px` }}
+              >
+                {Array.from({ length: Math.ceil(skeletonCount / columnCount) }).map((__, index) => (
+                  <div key={index} aria-hidden="true" className={SKELETON_TILE_CLASS}>
+                    <div className="w-full bg-muted" style={{ aspectRatio: SKELETON_RATIOS[(columnIndex + index) % SKELETON_RATIOS.length] }} />
+                    {/* The body reserves EXACTLY the height a real card body reserves.
+                        Two bars alone were ~60px against a real 132px body, so a full
+                        page of skeletons was ~900px shorter than the page that replaced
+                        it - measured as +0.048 CLS on a 390px phone. Matching the real
+                        height is what removes the shift; matching the TILE COUNT alone
+                        does not. */}
+                    <div className="space-y-2 p-3" style={{ height: ESTIMATED_CARD_BODY_HEIGHT }}>
+                      <div className="h-3 w-3/4 rounded bg-muted" />
+                      <div className="h-4 w-1/3 rounded bg-muted" />
+                      <div className="h-3 w-1/2 rounded bg-muted" />
+                    </div>
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )
       ) : showError ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-10 text-center text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100" role="alert">
           <p>Products could not be loaded right now.</p>
@@ -209,25 +235,40 @@ export function MasonryFeedGrid<T extends MasonryFeedItem>({
            browser. Visual rank is preserved, and each card's link carries the
            product title as its text, so every tile is identifiable without relying
            on its position. */
-        <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
-          {placement.columns.map((column, columnIndex) => (
-            <li
-              key={`column-${columnIndex}`}
-              role="presentation"
-              className="flex min-w-0 flex-1 flex-col"
-              style={{ rowGap: `${gutter}px` }}
-            >
-              {column.map((item) => {
-                const index = indexById.get(item.id) ?? 0;
-                return (
-                  <div key={item.id} role="listitem" className="w-full" style={tileWindowStyle}>
-                    {renderItem(item, index, { priority: index < PRIORITY_TILE_COUNT })}
-                  </div>
-                );
-              })}
-            </li>
-          ))}
-        </ul>
+        useMobileRail ? (
+          <div
+            role="list"
+            aria-label={label}
+            data-feed-layout="mobile-rail"
+            className="flex snap-x gap-3 overflow-x-auto scrollbar-hide pb-2"
+          >
+            {uniqueItems.map((item, index) => (
+              <div key={item.id} role="listitem" className="w-[72vw] max-w-[270px] shrink-0 snap-start">
+                {renderItem(item, index, { priority: index < 2 })}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ul role="list" aria-label={label} className="flex w-full items-start" style={columnStyle}>
+            {placement.columns.map((column, columnIndex) => (
+              <li
+                key={`column-${columnIndex}`}
+                role="presentation"
+                className="flex min-w-0 flex-1 flex-col"
+                style={{ rowGap: `${gutter}px` }}
+              >
+                {column.map((item) => {
+                  const index = indexById.get(item.id) ?? 0;
+                  return (
+                    <div key={item.id} role="listitem" className="w-full" style={tileWindowStyle}>
+                      {renderItem(item, index, { priority: index < PRIORITY_TILE_COUNT })}
+                    </div>
+                  );
+                })}
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
       {showFooter && error ? (
