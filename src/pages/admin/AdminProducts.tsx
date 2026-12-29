@@ -50,6 +50,7 @@ export default function AdminProducts() {
   const [rejectTarget, setRejectTarget] = useState<Product | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectNextAction, setRejectNextAction] = useState("Update the listing and submit it again for review.");
+  const [rejectSaving, setRejectSaving] = useState(false);
   const pageSize = 25;
 
   const productsQuery = useAdminProducts(page, pageSize, search, tab);
@@ -70,12 +71,13 @@ export default function AdminProducts() {
     productsQuery.refetch();
   };
 
-  const rejectProduct = async (id: string, reason: string, nextAction: string) => {
+  const rejectProduct = async (id: string, reason: string, nextAction: string): Promise<boolean> => {
      
     const { error } = await (supabase as any).rpc("admin_set_product_approval", { _product_id: id, _is_approved: false, _status: "draft", _moderation_reason: reason, _moderation_next_action: nextAction, _moderation_owner_id: null });
-    if (error) { logError(error, "admin_product_rejection"); toast({ title: "Error", description: getUserFacingErrorMessage(error, "save"), variant: "destructive" }); return; }
+    if (error) { logError(error, "admin_product_rejection"); toast({ title: "Could not request changes", description: getUserFacingErrorMessage(error, "save"), variant: "destructive" }); return false; }
     toast({ title: "Changes requested", description: "The seller can now see why the listing was hidden and what to do next." });
     productsQuery.refetch();
+    return true;
   };
 
   const setFlashDealStatus = async (productId: string, status: string) => {
@@ -354,27 +356,35 @@ export default function AdminProducts() {
           <div className="grid gap-3 py-2">
             <label className="grid gap-1.5 text-sm font-medium">
               Reason
-              <Textarea value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} placeholder="Example: Add clear photos of the product label and confirm the storage size." rows={4} />
+              <Textarea value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} placeholder="Example: Add clear photos of the product label and confirm the storage size." rows={4} disabled={rejectSaving} />
             </label>
             <label className="grid gap-1.5 text-sm font-medium">
               Next action for seller
-              <Input value={rejectNextAction} onChange={(event) => setRejectNextAction(event.target.value)} />
+              <Input value={rejectNextAction} onChange={(event) => setRejectNextAction(event.target.value)} disabled={rejectSaving} />
             </label>
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={rejectSaving}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              disabled={!rejectReason.trim() || !rejectTarget}
-              onClick={async () => {
+              disabled={!rejectReason.trim() || !rejectTarget || rejectSaving}
+              onClick={async (event) => {
+                event.preventDefault();
                 if (!rejectTarget || !rejectReason.trim()) return;
                 const target = rejectTarget;
-                setRejectTarget(null);
-                await rejectProduct(target.id, rejectReason.trim(), rejectNextAction.trim() || "Update the listing and submit it again for review.");
-                setRejectReason("");
+                setRejectSaving(true);
+                try {
+                  const succeeded = await rejectProduct(target.id, rejectReason.trim(), rejectNextAction.trim() || "Update the listing and submit it again for review.");
+                  if (succeeded) {
+                    setRejectTarget(null);
+                    setRejectReason("");
+                  }
+                } finally {
+                  setRejectSaving(false);
+                }
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Request changes
+              {rejectSaving ? "Saving..." : "Request changes"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
