@@ -42,7 +42,7 @@ const SNAPSHOT_FEED_NAMES: FeedName[] = ["flash_deals", "best_sellers", "new_arr
 export const FEEDS: { key: FeedName; titleKey: string; subtitleKey: string; href: string; emptyKey: string }[] = [
   { key: "best_sellers", titleKey: "home.bestSellers", subtitleKey: "home.bestSellersSubtitle", href: "/marketplace?sort=best_sellers", emptyKey: "home.bestSellersEmpty" },
   { key: "trending", titleKey: "home.trending", subtitleKey: "home.trendingSubtitle", href: "/marketplace?sort=trending", emptyKey: "home.trendingEmpty" },
-  { key: "new_arrivals", titleKey: "home.allProducts", subtitleKey: "home.allProductsSubtitle", href: "/marketplace?sort=newest", emptyKey: "home.allProductsEmpty" },
+  { key: "new_arrivals", titleKey: "home.exploreMarket", subtitleKey: "home.exploreMarketSubtitle", href: "/marketplace?sort=newest", emptyKey: "home.allProductsEmpty" },
 ];
 
 // ── Individual hooks (each is independently cached by React Query) ───────

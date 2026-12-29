@@ -14,30 +14,19 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useHomepageSnapshotData, FEEDS, type FeedItem } from "@/hooks/useHomepage";
-import { useCatalogueFeed, FEED_PAGE_SIZE, type CatalogueFeedItem } from "@/hooks/useCatalogueFeed";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { clampDisplayAspectRatio } from "@/lib/imageHeaders";
 import { useSEO } from "@/hooks/useSEO";
 import { HOME_PAGE_SEO } from "@/lib/pageSeo";
 import { getCategoryPath } from "@/lib/categoryUrls";
 
-/**
- * The catch-all section - the one section that keeps going.
- *
- * The other sections are merchandising rails with a deliberate, bounded item count
- * (see FEEDS in useHomepage), so they render as a complete set. This one promises
- * the whole catalogue, which is why it is the section that paginates.
- */
+/** The broad discovery preview; the complete result set lives behind its View all link. */
 const CATCH_ALL_FEED = "new_arrivals";
 
-/**
- * Cards a merchandising rail shows once its data has resolved (SECTION_LIMIT in
- * `useHomepage`). The skeleton reserves exactly this many tiles so the section
- * does not change height when the real rail replaces it.
- */
-const RAIL_FEED_SIZE = 10;
+/** One shape for every homepage snapshot feed. */
+const HOME_PREVIEW_LIMIT = 8;
+const RAIL_FEED_SIZE = HOME_PREVIEW_LIMIT;
 
-/** One shape for both sources: the seeded rails and the paginated catch-all. */
 type FeedCard = {
   id: string;
   title: string;
@@ -88,30 +77,6 @@ function fromFeedItem(product: FeedItem): FeedCard {
     flashDealEndAt: product.flash_deal_end_at,
   };
 }
-
-function fromPageItem(product: CatalogueFeedItem): FeedCard {
-  return {
-    id: product.id,
-    title: product.title,
-    price: product.price,
-    compareAtPrice: product.compare_at_price,
-    stockQuantity: product.stock_quantity,
-    averageRating: product.average_rating,
-    reviewCount: product.review_count,
-    // The paginated query cannot price social proof per row (sold counts are
-    // aggregated in the feed RPC), so these tiles state what they know rather than
-    // showing a zero.
-    soldCount: 0,
-    currency: product.currency,
-    sellerId: product.seller_id,
-    imageUrl: product.image_url,
-    imageSmallUrl: product.image_small_url,
-    imageWidth: product.image_width,
-    imageHeight: product.image_height,
-    flashDealEndAt: product.flash_deal_end_at,
-  };
-}
-
 
 export default function LandingPage() {
   const { categories, counts, categoryImages, heroSlides, heroLoading, heroReady, heroError, feeds, loading, snapshotError, retrySnapshot, snapshotFetching } = useHomepageSnapshotData();
@@ -168,41 +133,6 @@ export default function LandingPage() {
     return byKey;
   }, [feeds]);
 
-  // Products already on the page in another section are never repeated in the
-  // catch-all: the homepage is a stack of distinct stories, not one catalogue
-  // printed five times.
-  const catchAllExcludeIds = useMemo(() => {
-    const shown = new Set<string>(feeds.flash_deals.map((product) => product.id));
-    FEEDS.forEach((feed) => {
-      if (feed.key === CATCH_ALL_FEED) return;
-      feeds[feed.key].forEach((product) => shown.add(product.id));
-    });
-    return [...shown];
-  }, [feeds]);
-
-  // The catch-all continues from the last row the seeded page ended on. That section
-  // is ordered newest-first, which is exactly the order the keyset cursor walks, so
-  // page two is a genuine continuation rather than a re-query from the top.
-  const catchAllStartCursor = useMemo(() => {
-    const seeded = feeds[CATCH_ALL_FEED];
-    const last = seeded[seeded.length - 1];
-    return last ? { createdAt: last.created_at, id: last.id } : null;
-  }, [feeds]);
-
-  const catchAllFeed = useCatalogueFeed({
-    startCursor: catchAllStartCursor,
-    excludeIds: catchAllExcludeIds,
-    // The seed cursor is only known once the homepage data resolves. Starting the
-    // query before that would page from the TOP of the catalogue, and the first
-    // batch would repeat products the rails above have already rendered.
-    enabled: !loading,
-  });
-
-  const catchAllCards = useMemo(() => {
-    const seeded = railCards.get(CATCH_ALL_FEED) ?? [];
-    return [...seeded, ...catchAllFeed.items.map(fromPageItem)];
-  }, [railCards, catchAllFeed.items]);
-
   const renderFeedCard = useCallback(
     (card: FeedCard, _index: number, state: { priority: boolean }) => {
       const discount = discountLabel(card.price, card.compareAtPrice);
@@ -238,7 +168,7 @@ export default function LandingPage() {
         if (loading) {
           // Reserve one honest catalogue rail while the snapshot is pending.
           // Rendering skeletons for every possible merchandising rail and then
-          // removing empty rails when the response arrives moves the catch-all
+          // removing empty rails when the response arrives moves the discovery
           // section under the shopper's viewport on mobile. The resolved state
           // adds evidence-backed rails only after it knows they have products.
           return feed.key === CATCH_ALL_FEED;
@@ -246,10 +176,9 @@ export default function LandingPage() {
         // The rails still hide when they have nothing to say - a heading over an
         // empty rail tells the shopper nothing.
         if (feed.key !== CATCH_ALL_FEED) return (railCards.get(feed.key)?.length ?? 0) > 0;
-        // The catch-all always renders: it is the section that promises the whole
-        // catalogue, so it is the one place the homepage's real empty state belongs
-        // ("Approved listings will appear here") rather than a silent page with no
-        // product section at all.
+        // The broad discovery preview always renders. Its View all link leads to
+        // the complete catalogue, while this homepage section keeps its honest
+        // empty state rather than disappearing silently.
         return true;
       }),
     [loading, railCards],
@@ -348,22 +277,13 @@ export default function LandingPage() {
         // jumping while the real height is still unknown.
         <Container className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]">
           <SectionHeader title={t("home.flashDeals")} subtitle={<span className="inline-flex items-center gap-2"><Flame className="h-4 w-4 text-destructive" />{t("home.limitedTime")}</span>} href="/marketplace?sort=flash_deals" linkLabel={t("common.viewAll")} className="mb-5" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {feeds.flash_deals.slice(0, 5).map((product, index) => {
-              const card = fromFeedItem(product);
-              const discount = discountLabel(card.price, card.compareAtPrice);
-              return (
-                <ProductCard
-                  key={product.id}
-                  product={{ id: card.id, title: card.title, price: card.price, compareAtPrice: card.compareAtPrice, stockQuantity: card.stockQuantity, averageRating: card.averageRating, reviewCount: card.reviewCount, imageUrl: card.imageUrl, imageSmallUrl: card.imageSmallUrl, flashDealEndAt: card.flashDealEndAt, badge: discount ? { label: discount, tone: "destructive" as const } : null }}
-                  formatPrice={(amount) => formatPrice(amount, card.currency)}
-                  imageAspectRatio={clampDisplayAspectRatio(card.imageWidth, card.imageHeight)}
-                  priority={index < 4}
-                  density="marketplace"
-                />
-              );
-            })}
-          </div>
+          <MasonryFeedGrid
+            label={t("home.flashDeals")}
+            items={feeds.flash_deals.slice(0, HOME_PREVIEW_LIMIT).map(fromFeedItem)}
+            getAspectRatio={getAspectRatio}
+            renderItem={renderFeedCard}
+            mobileRail
+          />
 
         </Container>
       )}
@@ -419,8 +339,8 @@ export default function LandingPage() {
       {/* Product sections - mobile swipe previews and desktop masonry per merchandising story.
           Only a section that genuinely qualifies renders: Flash Deals needs a live
           time-boxed deal, Best Sellers needs delivered units, Trending needs real
-          visits in the last 30 days. The last section is the catch-all, so every
-          approved product is reachable from the homepage.
+          visits in the last 30 days. The last section is a broad discovery preview;
+          its View all link opens the complete newest-first catalogue.
 
           Placement is shortest-column, so cards of different heights pack without
           the ragged gaps an aligned grid leaves - and because each tile reserves its
@@ -439,15 +359,7 @@ export default function LandingPage() {
           resolved tile individually, so long catalogues keep the paint savings. */}
       <Container className="w-full order-4">
           {visibleFeeds.map(feed => {
-            const isCatchAll = feed.key === CATCH_ALL_FEED;
-            const cards = isCatchAll ? catchAllCards : railCards.get(feed.key) ?? [];
-            // The rails are a fixed, complete set once the homepage data resolves; the
-            // catch-all stays on skeletons while EITHER source is still emptying out -
-            // otherwise the catch-all would flash its empty state for the moment
-            // between the homepage data arriving and its own first page landing.
-            const sectionLoading = isCatchAll
-              ? loading || (catchAllFeed.loading && cards.length === 0)
-              : loading;
+            const cards = (railCards.get(feed.key) ?? []).slice(0, HOME_PREVIEW_LIMIT);
             return (
               <section key={feed.key} className="mb-12">
                 <SectionHeader title={t(feed.titleKey)} subtitle={t(feed.subtitleKey)} href={feed.href} linkLabel={t("common.viewAll")} className="mb-4" />
@@ -456,13 +368,8 @@ export default function LandingPage() {
                   items={cards}
                   getAspectRatio={getAspectRatio}
                   renderItem={renderFeedCard}
-                  loading={sectionLoading}
-                  skeletonCount={isCatchAll ? FEED_PAGE_SIZE : RAIL_FEED_SIZE}
-                  loadingMore={isCatchAll ? catchAllFeed.loadingMore : false}
-                  error={isCatchAll ? catchAllFeed.error : undefined}
-                  onRetry={isCatchAll ? catchAllFeed.retry : undefined}
-                  hasMore={isCatchAll ? catchAllFeed.hasMore : false}
-                  onLoadMore={isCatchAll ? catchAllFeed.loadMore : undefined}
+                  loading={loading}
+                  skeletonCount={RAIL_FEED_SIZE}
                   mobileRail
                   emptyState={
                     <div className="rounded-2xl border border-dashed border-[#D8D8D2] bg-white px-5 py-10 text-center text-sm text-[#6E6C64] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#A0A0A0]">

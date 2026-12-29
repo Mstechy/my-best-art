@@ -34,11 +34,18 @@ describe("homepage hero layout contract", () => {
     expect(landing).toContain('rounded-full border border-[#D8D4C8]');
   });
 
-  it("keeps Flash Deals as a conventional responsive product grid", () => {
+  it("keeps Flash Deals as a bounded preview rail with the full catalogue behind View all", () => {
     expect(landing).toContain('className="w-full order-2 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"');
-    expect(landing).toContain('className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"');
-    expect(landing).toContain("feeds.flash_deals.slice(0, 5)");
+    expect(landing).toContain("feeds.flash_deals.slice(0, HOME_PREVIEW_LIMIT)");
+    expect(landing).toContain("renderItem={renderFeedCard}");
+    expect(landing).toContain("mobileRail");
     expect(landing).toContain("flashDealEndAt: card.flashDealEndAt");
+  });
+
+  it("does not turn the homepage preview into a paginated catalogue", () => {
+    expect(landing).toContain("const HOME_PREVIEW_LIMIT = 8;");
+    expect(landing).not.toContain("useCatalogueFeed");
+    expect(landing).not.toContain("onLoadMore={catchAllFeed.loadMore}");
   });
 
   it("uses a crafted circular category ring with real catalogue imagery", () => {
