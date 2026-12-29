@@ -43,10 +43,16 @@ describe("MasonryFeedGrid", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
-  it("uses a single swipe rail on phone-sized home previews", () => {
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+  it.each([
+    [320, true],
+    [375, true],
+    [390, true],
+    [768, false],
+    [1024, false],
+  ])("uses the PRD mobile rail contract at %ipx", (width, shouldUseRail) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     const { container } = renderGrid({ mobileRail: true });
-    expect(container.querySelector('[data-feed-layout="mobile-rail"]')).toBeInTheDocument();
+    expect(Boolean(container.querySelector('[data-feed-layout="mobile-rail"]'))).toBe(shouldUseRail);
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 

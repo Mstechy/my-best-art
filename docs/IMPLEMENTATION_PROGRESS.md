@@ -223,3 +223,6 @@ batch made their presentation rules explicit and regression-tested.
   the full marketplace remains on its catalogue grid path.
 - Rechecked the extracted component's loading and resolved states, preserving
   the existing screen-reader-hidden skeletons and priority loading behavior.
+- Added the PRD's responsive/count regression matrix for 320, 375, 390, 768,
+  and 1024px plus 0, 1, 5, 6, and 24-item feeds; the rail never pads with
+  duplicate or invented products.

@@ -40,4 +40,20 @@ describe("ProductRail", () => {
 
     expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(4);
   });
+
+  it.each([0, 1, 5, 6, 24])("does not pad a %i-item feed", (count) => {
+    const items: Item[] = Array.from({ length: count }, (_, index) => ({
+      id: `item-${index}`,
+      name: `Item ${index}`,
+    }));
+    const { container } = render(
+      <ProductRail
+        items={items}
+        label="All products"
+        renderItem={(item) => <article>{item.name}</article>}
+      />,
+    );
+
+    expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(count);
+  });
 });
