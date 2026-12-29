@@ -259,7 +259,7 @@ const HeroSlider = memo(function HeroSlider({
     >
       {/* Slides container */}
       <div
-        className={`relative w-full ${variant === "editorial" ? "aspect-[4/5] min-h-[420px] sm:aspect-[16/9] sm:min-h-[360px] md:aspect-[2.2/1] md:min-h-[360px]" : "aspect-[16/9] min-h-[220px] sm:min-h-[260px] md:aspect-[21/9] md:min-h-[320px] lg:min-h-[340px]"}`}
+        className={`relative w-full ${variant === "editorial" ? "aspect-[16/9] min-h-[220px] sm:min-h-[260px] md:aspect-[2.2/1] md:min-h-[360px]" : "aspect-[16/9] min-h-[220px] sm:min-h-[260px] md:aspect-[21/9] md:min-h-[320px] lg:min-h-[340px]"}`}
         style={{ backgroundColor: "#1C1C1E" }}
       >
         {pending ? [

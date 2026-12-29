@@ -3,12 +3,19 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const landing = readFileSync(path.join(process.cwd(), "src/pages/LandingPage.tsx"), "utf8");
+const hero = readFileSync(path.join(process.cwd(), "src/components/HeroSlider.tsx"), "utf8");
 
 describe("homepage hero layout contract", () => {
   it("keeps a focused full-width hero with the existing hero component", () => {
     expect(landing).toContain("<HeroSlider");
     expect(landing).toContain('<div className="min-w-0">');
     expect(landing).not.toContain("CategorySidebar");
+  });
+
+  it("keeps the crafted hero short and wide on mobile", () => {
+    expect(landing).toContain('variant="editorial"');
+    expect(hero).toContain('aspect-[16/9] min-h-[220px] sm:min-h-[260px] md:aspect-[2.2/1]');
+    expect(hero).not.toContain('aspect-[4/5] min-h-[420px]');
   });
 
   it("keeps trust messaging directly below the hero", () => {
