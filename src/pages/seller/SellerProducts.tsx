@@ -37,7 +37,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import SellerProductCsvImporter from "@/components/seller/SellerProductCsvImporter";
 
 import { MAX_PRODUCT_IMAGES, MAX_IMAGE_SIZE_BYTES, MAX_VIDEO_SIZE_BYTES, MAX_DOCUMENT_SIZE_BYTES, ACCEPTED_IMAGE_TYPES, LISTING_CURRENCIES, VARIATION_TYPES, variationTypeDetails, splitVariantValues, variantValueKey, optionColorVariantKey, deriveVariantAttributes, type UploadState, type ImageMediaItem, type DescriptionImageItem, type VideoMediaItem, type VariantDraft, type ProductFormDraft } from "@/lib/sellerListing/listingForm";
-import { getListingHealth, getListingOfferSummary, normalizeProductRow, type Category, type ProductVariant, type Product, type ProductRow } from "@/lib/sellerListing/listingEntities";
+import { getListingHealth, getListingOfferSummary, getSellerStatusAction, normalizeProductRow, type Category, type ProductVariant, type Product, type ProductRow } from "@/lib/sellerListing/listingEntities";
 import { formatModerationAge } from "@/lib/moderationQueue";
 import { clearListingCloudDraft, loadListingCloudDraft, saveListingCloudDraft } from "@/lib/listingCloudDraft";
 
@@ -1473,9 +1473,11 @@ export default function SellerProducts() {
       }
     }
 
-    // A new product becomes active only after all required media and variant
-    // writes have completed. Approval still controls public visibility.
-    if (!editingProduct && productId) {
+    // A listing becomes active only after all required media and variant writes
+    // have completed. Approval still controls public visibility. Drafts that
+    // are reopened from the catalogue use this same reviewed path; the card
+    // eye action never bypasses these checks.
+    if (productId && (!editingProduct || editingProduct.status === "draft")) {
       const { error: activateError } = await supabase.from("products").update({ status: "active" } as never).eq("id", productId);
       if (activateError) {
         setSaving(false);
@@ -1565,7 +1567,19 @@ export default function SellerProducts() {
   };
 
   const toggleStatus = async (product: Product) => {
-    const newStatus = product.status === "active" ? "draft" : "active";
+    const statusAction = getSellerStatusAction(product.status);
+    if (statusAction !== "move-to-draft") {
+      // Drafts must pass the full form/media/SKU validation in handleSave.
+      // Archived listings have no status shortcut at all.
+      if (statusAction === "review-draft") {
+        toast({ title: "Review this draft before publishing", description: "Open the listing, check its required details and photos, then submit it for approval." });
+        await openEdit(product);
+      } else {
+        toast({ title: "Archived listings cannot be activated here", description: "Edit the listing if you need to review its content, or leave it archived." });
+      }
+      return;
+    }
+    const newStatus = "draft";
     const { error } = await supabase.from("products").update({ status: newStatus }).eq("id", product.id);
     if (error) {
       toast({ title: "Could not update product status", description: error.message, variant: "destructive" });
@@ -3018,15 +3032,17 @@ export default function SellerProducts() {
                       >
                         <Copy className="h-3 w-3" />
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => toggleStatus(product)}
-                        aria-label={product.status === "active" ? `Move ${product.title} to drafts` : `Make ${product.title} active`}
-                        title={product.status === "active" ? "Move to drafts" : "Make active"}
-                      >
-                        {product.status === "active" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      </Button>
+                      {product.status !== "archived" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => getSellerStatusAction(product.status) === "move-to-draft" ? void toggleStatus(product) : void openEdit(product)}
+                          aria-label={getSellerStatusAction(product.status) === "move-to-draft" ? `Move ${product.title} to drafts` : `Review ${product.title} before submitting`}
+                          title={getSellerStatusAction(product.status) === "move-to-draft" ? "Move to drafts" : "Review draft"}
+                        >
+                          {product.status === "active" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </Button>
+                      )}
                       <Button variant="outline" size="sm" onClick={() => archiveProduct(product.id)} aria-label={`Archive ${product.title}`} title="Archive product">
                         <Archive className="h-3 w-3" />
                       </Button>

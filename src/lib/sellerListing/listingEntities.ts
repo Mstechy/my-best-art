@@ -126,6 +126,21 @@ interface ProductRow {
   product_images: ProductImage[] | null;
 }
 
+export type SellerListingStatus = "draft" | "active" | "archived";
+
+/**
+ * Status actions exposed by the seller catalogue.
+ *
+ * Only an active listing can be withdrawn with a one-click status change.
+ * Drafts must return to the reviewed edit/submit flow, while archived listings
+ * have no activation shortcut.
+ */
+export function getSellerStatusAction(status: SellerListingStatus) {
+  if (status === "active") return "move-to-draft" as const;
+  if (status === "draft") return "review-draft" as const;
+  return "archived-no-action" as const;
+}
+
 type ListingHealthIssue = { message: string; tone: "warning" | "critical" };
 
 type ListingOfferSummary = {
