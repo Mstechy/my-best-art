@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import GoogleCustomerReviews from "@/components/GoogleCustomerReviews";
@@ -44,16 +44,17 @@ export default function OrderSuccessPage() {
     indexable: false,
   });
 
-  useEffect(() => {
-    if (!id) return;
-    const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
+    if (!id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setLoadError(false);
+    try {
       const { data: orderData, error } = await supabase.from("orders").select("*").eq("id", id).single();
-      if (error) {
-        setLoadError(true);
-        setLoading(false);
-        return;
-      }
-      if (!orderData) { setLoading(false); return; }
+      if (error) throw error;
+      if (!orderData) return;
 
       const { data: itemsData } = await supabase.from("order_items").select("id, quantity, unit_price, product_id").eq("order_id", id);
       const productIds = (itemsData || []).filter(i => i.product_id).map(i => i.product_id!);
@@ -86,10 +87,17 @@ export default function OrderSuccessPage() {
           product_image: item.product_id ? productMap[item.product_id]?.image || null : null,
         })),
       });
+    } catch {
+      setOrder(null);
+      setLoadError(true);
+    } finally {
       setLoading(false);
-    };
-    fetchOrder();
+    }
   }, [id]);
+
+  useEffect(() => {
+    void fetchOrder();
+  }, [fetchOrder]);
 
   if (loading) {
     return (
@@ -118,11 +126,23 @@ export default function OrderSuccessPage() {
               We could not verify this order. Check your orders again before attempting another payment.
             </p>
           )}
-          <Link to="/marketplace" className="mt-5">
-            <button className="px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#FAF5F2] text-white dark:text-[#111111] text-xs font-bold hover:bg-[#2A2A2A] transition-colors">
-              Back to Marketplace
-            </button>
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {loadError && (
+              <button type="button" onClick={() => void fetchOrder()} disabled={loading} className="px-5 py-2.5 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-[#111111] dark:text-[#FAF5F2] text-xs font-semibold hover:bg-[#F2F3F5] dark:hover:bg-[#1A1A1A] disabled:opacity-50">
+                {loading ? "Checking…" : "Try again"}
+              </button>
+            )}
+            <Link to="/buyer/orders">
+              <button className="px-5 py-2.5 rounded-full border border-[#E8E8E8] dark:border-[#222222] text-[#111111] dark:text-[#FAF5F2] text-xs font-semibold hover:bg-[#F2F3F5] dark:hover:bg-[#1A1A1A]">
+                View Orders
+              </button>
+            </Link>
+            <Link to="/marketplace">
+              <button className="px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#FAF5F2] text-white dark:text-[#111111] text-xs font-bold hover:bg-[#2A2A2A] transition-colors">
+                Back to Marketplace
+              </button>
+            </Link>
+          </div>
         </div>
       </div>
     );
