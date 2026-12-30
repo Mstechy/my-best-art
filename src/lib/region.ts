@@ -102,8 +102,9 @@ function cacheIpCountry(country: string): void {
   }
 }
 
-function getIpCountryEndpoint(): string {
-  return import.meta.env.VITE_IP_COUNTRY_ENDPOINT || "https://ipapi.co/country/";
+function getIpCountryEndpoint(): string | null {
+  const configured = import.meta.env.VITE_IP_COUNTRY_ENDPOINT?.trim();
+  return configured || null;
 }
 
 /**
@@ -117,11 +118,19 @@ export async function detectCountryFromIP(): Promise<string | null> {
   const cached = getCachedIpCountry();
   if (cached) return cached;
 
+  // IP geolocation is an optional enhancement, not a dependency of the
+  // storefront. Free public endpoints can reject browser traffic with 403/429
+  // responses and expose a noisy failed request in the console. Timezone,
+  // locale, and the manual country selector already provide safe defaults. An
+  // operator may opt into a controlled provider through this environment value.
+  const endpoint = getIpCountryEndpoint();
+  if (!endpoint) return null;
+
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 2500);
 
   try {
-    const response = await fetch(getIpCountryEndpoint(), {
+    const response = await fetch(endpoint, {
       method: "GET",
       headers: { Accept: "text/plain, application/json" },
       cache: "no-store",

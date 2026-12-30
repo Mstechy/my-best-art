@@ -8,6 +8,7 @@ const hero = readFileSync(path.join(process.cwd(), "src/components/HeroSlider.ts
 describe("homepage hero layout contract", () => {
   it("keeps a focused full-width hero with the existing hero component", () => {
     expect(landing).toContain("<HeroSlider");
+    expect(landing).toContain("autoRotate={heroSlides.length > 1}");
     expect(landing).toContain('<div className="min-w-0">');
     expect(landing).not.toContain("CategorySidebar");
   });
@@ -29,8 +30,8 @@ describe("homepage hero layout contract", () => {
     expect(landing).not.toContain('<nav aria-label={t("home.shopByCategory")}');
     expect(landing).not.toContain("populatedCategories.slice(0, 6)");
     expect(landing).toContain("visibleCategories.slice(0, 6)");
-    expect(landing).toContain("order-0 w-full py-5");
-    expect(landing).toContain("order-1 border-b border-[#E8E8E8]");
+    expect(landing).toContain("order-1 w-full py-5");
+    expect(landing).toContain("order-0 border-b border-[#E8E8E8]");
     expect(landing).toContain('rounded-full border border-[#D8D4C8]');
   });
 

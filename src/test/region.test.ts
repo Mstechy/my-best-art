@@ -46,6 +46,7 @@ describe("region detection", () => {
 
   it("uses a supported IP country as a best-effort default and caches only the country code", async () => {
     localStorage.removeItem("tradibu:ip-country:v1");
+    vi.stubEnv("VITE_IP_COUNTRY_ENDPOINT", "https://ipapi.co/country/");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, text: async () => "NG\n" }));
 
     await expect(detectCountryFromIP()).resolves.toBe("NG");
@@ -56,6 +57,18 @@ describe("region detection", () => {
     expect(cached).not.toContain("address");
 
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     localStorage.removeItem("tradibu:ip-country:v1");
+  });
+
+  it("does not call a third-party IP endpoint unless one is configured", async () => {
+    localStorage.removeItem("tradibu:ip-country:v1");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(detectCountryFromIP()).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
   });
 });

@@ -236,6 +236,10 @@ export default function AdminCollections() {
       toast({ title: "A hero banner is required", description: "Upload a banner image before showing this collection in the hero slider.", variant: "destructive" });
       return;
     }
+    if (form.hero_enabled && form.status !== "active") {
+      toast({ title: "Activate the hero collection first", description: "A hero slide must be Active before shoppers can see it.", variant: "destructive" });
+      return;
+    }
     if (!form.is_automatic && form.status === "active" && selectedProducts.length === 0) {
       toast({ title: "Add a product before publishing", description: "An active manual collection must contain at least one approved product.", variant: "destructive" });
       return;

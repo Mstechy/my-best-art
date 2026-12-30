@@ -159,6 +159,7 @@ const HeroSlider = memo(function HeroSlider({
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
   const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -167,6 +168,15 @@ const HeroSlider = memo(function HeroSlider({
 
   const len = slides.length;
   const hasMultiple = len > 1;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPrefersReducedMotion(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener?.("change", update);
+    return () => mediaQuery.removeEventListener?.("change", update);
+  }, []);
 
   // Navigation must remain responsive even when a CSS fade is in progress.
   // The former timeout-based transition lock could leave the controls ignored
@@ -199,7 +209,7 @@ const HeroSlider = memo(function HeroSlider({
 
   // Auto-rotate
   useEffect(() => {
-    if (!autoRotate || !hasMultiple || isPaused || isManuallyPaused) {
+    if (!autoRotate || !hasMultiple || prefersReducedMotion || isPaused || isManuallyPaused) {
       if (timerRef.current) clearInterval(timerRef.current);
       return;
     }
@@ -210,7 +220,7 @@ const HeroSlider = memo(function HeroSlider({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [autoRotate, hasMultiple, isPaused, isManuallyPaused, current, slides, defaultDuration, next]);
+  }, [autoRotate, hasMultiple, prefersReducedMotion, isPaused, isManuallyPaused, current, slides, defaultDuration, next]);
 
   // A collection can be edited while the Home page is open. Keep the active
   // index valid so the hero never renders an undefined slide.

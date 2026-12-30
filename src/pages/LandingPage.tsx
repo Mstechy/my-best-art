@@ -223,7 +223,7 @@ export default function LandingPage() {
           but present for crawlers and screen readers (the hero artwork already
           states the value proposition visually). */}
       <h1 className="sr-only">{t("home.pageTitle")}</h1>
-      <div className="order-1 border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E] md:order-0">
+      <div className="order-0 border-b border-[#E8E8E8] bg-[#F8F3F0] dark:border-[#222222] dark:bg-[#1C1C1E]">
         <Container className="py-4">
           <div className="min-w-0">
             <div className="mb-3 flex items-end justify-between gap-4 px-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6C64] dark:text-[#A0A0A0]">
@@ -240,7 +240,7 @@ export default function LandingPage() {
             <div className="min-w-0">
               <HeroSlider
                 slides={heroSlides}
-                autoRotate={false}
+                autoRotate={heroSlides.length > 1}
                 isLoading={heroLoading}
                 error={heroError}
                 onRetry={() => void retrySnapshot()}
@@ -290,7 +290,7 @@ export default function LandingPage() {
 
       {/* Shop by Category - one real-data department rail on phones, a grid on
           wider screens. It is the only homepage department discovery block. */}
-      <Container className="order-0 w-full py-5 [content-visibility:auto] [contain-intrinsic-size:auto_320px] md:order-1 md:py-8">
+      <Container className="order-1 w-full py-5 [content-visibility:auto] [contain-intrinsic-size:auto_320px] md:py-8">
         {/* Keep category discovery compact: these are navigation tokens, not
             promotional cards. The final token opens the complete department index. */}
         <SectionHeader title={t("home.shopByCategory")} subtitle={t("home.browse")} className="mb-5" />
