@@ -148,7 +148,7 @@ export function ProductCard({
       role={listItem ? "listitem" : undefined}
       className={listItem ? "[content-visibility:auto] [contain-intrinsic-size:0_360px]" : undefined}
     >
-    <BrandCard className={cn("group relative flex flex-col overflow-hidden border-transparent bg-transparent shadow-none transition-colors duration-200 hover:border-transparent hover:shadow-none focus-within:ring-2 focus-within:ring-primary/60 focus-within:ring-offset-1", className)}>
+    <BrandCard className={cn("group relative flex flex-col overflow-hidden border-transparent bg-transparent shadow-none focus-within:ring-2 focus-within:ring-primary/60 focus-within:ring-offset-1", className)}>
       {/* Media. Deliberately NOT wrapped in its own link: the stretched title link
           below covers the whole card, so the image is part of ONE generously sized
           target rather than a second one competing for the same tap. */}
@@ -208,7 +208,7 @@ export function ProductCard({
           <Link
             to={getProductPath(product)}
             onClick={onProductClick}
-            className="block rounded-md outline-none after:absolute after:inset-0 after:z-0 after:rounded-card after:bg-transparent after:content-[''] hover:after:bg-foreground/[0.03] active:after:bg-foreground/[0.07] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+            className="block rounded-md outline-none after:absolute after:inset-0 after:z-0 after:rounded-card after:bg-transparent after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
           >
             {headingLevel === "h2" ? (
               <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:underline">{product.title}</h2>

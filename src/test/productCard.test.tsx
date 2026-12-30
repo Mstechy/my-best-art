@@ -83,6 +83,7 @@ describe("ProductCard", () => {
     expect(mediaStage).toBeInTheDocument();
     expect(mediaStage?.parentElement).toHaveClass("bg-transparent", "border-transparent");
     expect(mediaStage?.parentElement).not.toHaveClass("hover:border-primary/40");
+    expect(screen.getByRole("link", { name: product.title })).not.toHaveClass("hover:after:bg-foreground/[0.03]");
     expect(screen.getByRole("img", { name: product.title })).toHaveClass("object-contain");
     expect(screen.getByRole("img", { name: product.title })).not.toHaveClass("group-hover:scale-105");
   });
