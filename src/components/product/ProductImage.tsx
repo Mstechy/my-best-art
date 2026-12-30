@@ -107,8 +107,7 @@ export default function ProductImage({
         imageStyle={style}
         className={cn(
           "select-none transition-transform duration-300",
-          variant === "detail" ? "object-contain" : "object-cover",
-          variant === "card" && "group-hover:scale-105",
+          fit === "contain" ? "object-contain" : "object-cover",
           className,
         )}
         onError={handleError}

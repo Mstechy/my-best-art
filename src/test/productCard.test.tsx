@@ -66,6 +66,27 @@ describe("ProductCard", () => {
     expect(screen.queryByText("Options available")).not.toBeInTheDocument();
   });
 
+  it("keeps the complete product silhouette inside the intentional media stage", () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <ProductCard
+            product={{ ...product, imageUrl: "https://cdn.example.com/headphones.jpg" }}
+            formatPrice={(amount) => `$${amount}`}
+            priority
+          />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const mediaStage = document.querySelector(".product-card-media-stage");
+    expect(mediaStage).toBeInTheDocument();
+    expect(mediaStage?.parentElement).toHaveClass("bg-transparent", "border-transparent");
+    expect(mediaStage?.parentElement).not.toHaveClass("hover:border-primary/40");
+    expect(screen.getByRole("img", { name: product.title })).toHaveClass("object-contain");
+    expect(screen.getByRole("img", { name: product.title })).not.toHaveClass("group-hover:scale-105");
+  });
+
   it("renders category comparison metadata after the price without reserving empty rows", () => {
     render(
       <I18nextProvider i18n={i18n}>

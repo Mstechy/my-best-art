@@ -130,10 +130,9 @@ export function ProductCard({
   const showPurchaseActions = Boolean(onBuyNow || onAddToCart);
   const isMarketplaceCard = density === "marketplace";
   // Reserved height of the media box. `aspect-ratio` (not a fixed height) so the
-  // box tracks the column width the masonry layout gives it, and `object-fit:
-  // cover` in the image means an extreme upload loses edges instead of breaking
-  // the layout. Because the box is reserved, this card's height cannot change when
-  // its image loads - which is the entire point of storing the dimensions.
+  // box tracks the column width the masonry layout gives it. The product image
+  // uses `contain` so the shopper sees the complete object rather than a crop;
+  // the reserved box keeps the card height stable while the image loads.
   const reservedRatio = safeAspectRatio(imageAspectRatio);
 
   useEffect(() => {
@@ -149,25 +148,30 @@ export function ProductCard({
       role={listItem ? "listitem" : undefined}
       className={listItem ? "[content-visibility:auto] [contain-intrinsic-size:0_360px]" : undefined}
     >
-    <BrandCard className={cn("group relative flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-within:ring-2 focus-within:ring-primary/60 focus-within:ring-offset-1", className)}>
+    <BrandCard className={cn("group relative flex flex-col overflow-hidden border-transparent bg-transparent shadow-none transition-colors duration-200 hover:border-transparent hover:shadow-none focus-within:ring-2 focus-within:ring-primary/60 focus-within:ring-offset-1", className)}>
       {/* Media. Deliberately NOT wrapped in its own link: the stretched title link
           below covers the whole card, so the image is part of ONE generously sized
           target rather than a second one competing for the same tap. */}
-      <div className="relative w-full overflow-hidden bg-muted" style={{ aspectRatio: reservedRatio }}>
-        {product.imageUrl ? (
-          <ProductImage
-            src={product.imageUrl}
-            cardSmallUrl={product.imageSmallUrl}
-            alt={product.title}
-            fit="contain"
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
-            <Package className="h-8 w-8" />
-          </div>
-        )}
+      <div
+        className="product-card-media-stage relative isolate w-full overflow-hidden bg-background"
+        style={{ aspectRatio: reservedRatio }}
+      >
+        <div className="relative z-[1] h-full w-full p-2 sm:p-3">
+          {product.imageUrl ? (
+            <ProductImage
+              src={product.imageUrl}
+              cardSmallUrl={product.imageSmallUrl}
+              alt={product.title}
+              fit="contain"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center rounded-xl text-muted-foreground">
+              <Package className="h-8 w-8" />
+            </div>
+          )}
+        </div>
           {product.videoUrl && (
             <video src={product.videoUrl} muted playsInline loop preload="none" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" onMouseEnter={(event) => { event.currentTarget.play().catch(() => {}); }} onMouseLeave={(event) => { event.currentTarget.pause(); }} />
           )}
