@@ -28,6 +28,7 @@ import QAndASection from "@/components/product/QAndASection";
 import RecommendedProducts from "@/components/product/RecommendedProducts";
 import { isLikelyTestFeature } from "@/lib/productContent";
 import { findProductTypeConfig, getCategoryAttributes, getProductType, getProductVideos } from "@/lib/categoryConfig";
+import { loadProductTypeSchemas } from "@/lib/productAttributeSchema";
 import ProductImage from "@/components/product/ProductImage";
 import ProductVideoPlayer from "@/components/product/ProductVideoPlayer";
 import ProductRichDescription from "@/components/product/ProductRichDescription";
@@ -72,6 +73,7 @@ export default function ProductDetailPage() {
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
   const [verifiedSellerOpen, setVerifiedSellerOpen] = useState(false);
   const [serviceSheet, setServiceSheet] = useState<"shipping" | "returns" | "protection" | "warranty" | null>(null);
+  const [persistentProductTypeFields, setPersistentProductTypeFields] = useState<{ key: string; label: string }[]>([]);
 
   const {
     product: productQuery,
@@ -116,6 +118,25 @@ export default function ProductDetailPage() {
   const reviewPhotoCount = useMemo(() => reviews.reduce((total, review) => total + review.photos.length, 0), [reviews]);
   const allReviewsVerified = reviews.length > 0 && reviews.every((review) => review.is_verified_purchase);
   const { policies, isLoading: policiesLoading, isError: policiesError, sourceLabel } = useResolvedPolicies(product?.seller_id, product);
+
+  useEffect(() => {
+    let alive = true;
+    if (!product?.category_id) {
+      setPersistentProductTypeFields([]);
+      return () => { alive = false; };
+    }
+    const productTypeKey = getProductType(product.variants)?.key;
+    if (!productTypeKey) {
+      setPersistentProductTypeFields([]);
+      return () => { alive = false; };
+    }
+    void loadProductTypeSchemas({ categoryId: product.category_id }).then((result) => {
+      if (!alive) return;
+      const schema = result.schemas.find((candidate) => candidate.key === productTypeKey);
+      setPersistentProductTypeFields(schema?.fields ?? []);
+    });
+    return () => { alive = false; };
+  }, [product]);
 
   const canReviewData = useCanReview(id, user?.id);
   const canReview = canReviewData.data?.canReview ?? false;
@@ -203,7 +224,10 @@ export default function ProductDetailPage() {
     if (!product) return null;
     const productType = getProductType(product.variants);
     const productTypeConfig = findProductTypeConfig(category, productType?.key);
-    const labels = Object.fromEntries(productTypeConfig.fields.map((field) => [field.key, field.label]));
+    const labels = Object.fromEntries([
+      ...productTypeConfig.fields,
+      ...persistentProductTypeFields,
+    ].map((field) => [field.key, field.label]));
     const variantKeys = new Set([...variantAttributeKeys].map((key) => key.toLowerCase()));
     const details: Record<string, string> = {};
     const detailLabels = new Set<string>();
@@ -241,7 +265,7 @@ export default function ProductDetailPage() {
     // Warranty is presented once in the purchase-service policy rows above;
     // do not repeat it in the long specification table.
     return Object.keys(details).length > 0 ? details : null;
-  }, [category, product, productSurface, variantAttributeKeys]);
+  }, [category, persistentProductTypeFields, product, productSurface, variantAttributeKeys]);
   const selectedVariant = hasProductVariants
     ? (variantAttributeKeys.size > 0 && [...variantAttributeKeys].every((key) => selectedVariantOptions[key])
       ? productVariants.find((variant) =>

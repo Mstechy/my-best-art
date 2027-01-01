@@ -53,6 +53,7 @@ const AdminOrders = lazy(() => import("@/pages/admin/AdminOrders"));
 const AdminPages = lazy(() => import("@/pages/admin/AdminPages"));
 const AdminCollections = lazy(() => import("@/pages/admin/AdminCollections"));
 const AdminCategories = lazy(() => import("@/pages/admin/AdminCategories"));
+const AdminProductSchemas = lazy(() => import("@/pages/admin/AdminProductSchemas"));
 const AdminGoogleMerchant = lazy(() => import("@/pages/admin/AdminGoogleMerchant"));
 
 // Seller pages (lazy loaded)
@@ -207,6 +208,7 @@ function AppRoutes() {
           <Route path="/admin/ads" element={<AdminRoute><RouteSuspense><AdminAds /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/collections" element={<AdminRoute><RouteSuspense><AdminCollections /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/categories" element={<AdminRoute><RouteSuspense><AdminCategories /></RouteSuspense></AdminRoute>} />
+          <Route path="/admin/product-schemas" element={<AdminRoute><RouteSuspense><AdminProductSchemas /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/analytics" element={<AdminRoute><RouteSuspense><AdminAnalytics /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/google-merchant" element={<AdminRoute><RouteSuspense><AdminGoogleMerchant /></RouteSuspense></AdminRoute>} />
           <Route path="/admin/disputes" element={<AdminRoute><RouteSuspense><AdminDisputes /></RouteSuspense></AdminRoute>} />

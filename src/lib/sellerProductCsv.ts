@@ -1,4 +1,5 @@
 import { getProductTypesForCategory, getRequiredFields, type ProductTypeConfig } from "@/lib/categoryConfig";
+import { mergeProductTypeConfigs, validateProductAttributeValues } from "@/lib/productAttributeSchema";
 import { getSellerCategoryPolicy } from "@/lib/sellerListing/categoryPolicy";
 import { isValidGtin } from "@/lib/googleFeed";
 import { LISTING_CURRENCIES } from "@/lib/sellerListing/listingForm";
@@ -36,6 +37,8 @@ export interface CsvCategory {
   name: string;
   slug: string;
   is_active?: boolean | null;
+  schema_ready?: boolean | null;
+  productTypes?: ProductTypeConfig[];
 }
 
 export interface CsvProduct {
@@ -335,7 +338,7 @@ function categoryFor(value: string, categories: CsvCategory[]): CsvCategory | un
 
 function productTypeFor(category: CsvCategory, value: string): ProductTypeConfig | undefined {
   const normalized = normalizeLookup(value);
-  return getProductTypesForCategory(category).find((type) =>
+  return mergeProductTypeConfigs(getProductTypesForCategory(category), category.productTypes ?? []).find((type) =>
     normalizeLookup(type.key) === normalized || normalizeLookup(type.label) === normalized
   );
 }
@@ -417,7 +420,7 @@ export function validateSellerProductCsv(csv: string, categories: CsvCategory[],
 
     const category = categoryFor(row.category_slug ?? "", categories);
     if (!category) rowErrors.push(`Category "${row.category_slug || "(blank)"}" was not found. Use a category name or slug from the template instructions.`);
-    const categoryPolicy = category ? getSellerCategoryPolicy(category) : null;
+    const categoryPolicy = category ? getSellerCategoryPolicy(category, undefined, { schemaReady: Boolean(category.schema_ready || category.productTypes?.length) }) : null;
     if (categoryPolicy && !categoryPolicy.canSubmit) {
       rowErrors.push(categoryPolicy.reason ?? "This category is not ready for seller listings.");
     }
@@ -468,6 +471,8 @@ export function validateSellerProductCsv(csv: string, categories: CsvCategory[],
       if (missingRequired.length > 0) {
         rowErrors.push(`Required ${productType.label} details are missing: ${missingRequired.map(attributeHeader).join(", ")}.`);
       }
+      const attributeValidationErrors = validateProductAttributeValues(productType, attributes);
+      if (attributeValidationErrors.length > 0) rowErrors.push(...attributeValidationErrors);
     }
 
     const gtin = row.gtin || "";

@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import { findCategoryConfig, findProductTypeConfig, getCategoryAttributes, getProductType, getProductVideos, getProductTypesForCategory, getRequiredFields, mergeCategoryAttributes } from "@/lib/categoryConfig";
+import { loadProductTypeSchemas, mergeProductTypeConfigs, validateProductAttributeValues, type ProductTypeSchema } from "@/lib/productAttributeSchema";
 import { getCategorySchemaSummary } from "@/lib/categorySchemaRegistry";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -299,11 +300,27 @@ export default function SellerProducts() {
   }, [user, productPage, productPageSize, search, toast]);
 
   const fetchCategories = useCallback(async () => {
-    const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+    const [{ data, error }, schemaResult] = await Promise.all([
+      supabase.from("categories").select("*").order("sort_order"),
+      loadProductTypeSchemas(),
+    ]);
     if (error) {
       toast({ title: "Could not load product categories", description: error.message, variant: "destructive" });
     } else {
-      setCategories(data as Category[]);
+      const schemasByCategory = new Map<string, ProductTypeSchema[]>();
+      schemaResult.schemas.forEach((schema) => {
+        const current = schemasByCategory.get(schema.categoryId) ?? [];
+        current.push(schema);
+        schemasByCategory.set(schema.categoryId, current);
+      });
+      setCategories((data ?? []).map((category) => {
+        const productTypes = schemasByCategory.get(category.id) ?? [];
+        return {
+          ...(category as Category),
+          productTypes,
+          schema_ready: productTypes.length > 0 || getCategorySchemaSummary(category).status !== "unmapped",
+        };
+      }));
     }
     setCategoriesLoading(false);
   }, [toast]);
@@ -977,7 +994,9 @@ export default function SellerProducts() {
       return;
     }
     const categoryForSubmission = categories.find(c => c.id === categoryId) ?? null;
-    const categoryPolicy = getSellerCategoryPolicy(categoryForSubmission, categoryId);
+    const categoryPolicy = getSellerCategoryPolicy(categoryForSubmission, categoryId, {
+      schemaReady: Boolean(categoryForSubmission?.productTypes?.length),
+    });
     if (!categoryPolicy.canSubmit) {
       toast({ title: "Category is not ready for seller listings", description: categoryPolicy.reason ?? "Choose a supported category before submitting this product.", variant: "destructive" });
       setFormTab("basic");
@@ -1064,7 +1083,10 @@ export default function SellerProducts() {
       warrantyPeriod;
     const selectedCategory = categories.find(c => c.id === categoryId);
     const selectedConfig = findCategoryConfig(selectedCategory);
-    const selectedProductType = findProductTypeConfig(selectedCategory, productTypeKey);
+    const selectedProductType = mergeProductTypeConfigs(
+      getProductTypesForCategory(selectedCategory),
+      selectedCategory?.productTypes ?? [],
+    ).find((type) => type.key === productTypeKey) ?? findProductTypeConfig(selectedCategory, productTypeKey);
 
     // A device SKU matrix must describe one consistent primary option. This
     // keeps storage/RAM/processor values authoritative instead of allowing one
@@ -1111,6 +1133,16 @@ export default function SellerProducts() {
       toast({
         title: "Complete the required specifications",
         description: `Add: ${missingRequiredFields.join(", ")}.`,
+        variant: "destructive",
+      });
+      setFormTab("specs");
+      return;
+    }
+    const attributeValidationErrors = validateProductAttributeValues(selectedProductType, cleanCategoryAttributes);
+    if (attributeValidationErrors.length > 0) {
+      toast({
+        title: "Check the product specifications",
+        description: attributeValidationErrors.slice(0, 3).join(" "),
         variant: "destructive",
       });
       setFormTab("specs");
@@ -1553,6 +1585,11 @@ export default function SellerProducts() {
         toast({ title: "Complete the required details", description: "Finish the fields marked * before adding photos.", variant: "destructive" });
         return;
       }
+      const specificationErrors = validateProductAttributeValues(selectedProductTypeConfig, effective);
+      if (specificationErrors.length > 0) {
+        toast({ title: "Check the product details", description: specificationErrors.slice(0, 3).join(" "), variant: "destructive" });
+        return;
+      }
     }
 
     if (formTab === "media" && imageItems.length === 0) {
@@ -1684,9 +1721,13 @@ export default function SellerProducts() {
     [categories, categoryId],
   );
   const selectedCategoryConfig = findCategoryConfig(selectedCategory);
-  const selectedCategorySchema = getCategorySchemaSummary(selectedCategory);
-  const selectableProductTypes = getProductTypesForCategory(selectedCategory);
-  const selectedProductTypeConfig = findProductTypeConfig(selectedCategory, productTypeKey);
+  const selectedCategorySchema = getCategorySchemaSummary(selectedCategory, { productTypes: selectedCategory?.productTypes });
+  const selectableProductTypes = useMemo(
+    () => mergeProductTypeConfigs(getProductTypesForCategory(selectedCategory), selectedCategory?.productTypes ?? []),
+    [selectedCategory],
+  );
+  const selectedProductTypeConfig = selectableProductTypes.find((type) => type.key === productTypeKey)
+    ?? findProductTypeConfig(selectedCategory, productTypeKey);
   const requiredSpecificationKeys = useMemo(
     () => productTypeKey ? new Set(getRequiredFields(selectedProductTypeConfig)) : new Set<string>(),
     [productTypeKey, selectedProductTypeConfig],
@@ -1814,13 +1855,13 @@ export default function SellerProducts() {
   };
   const handleCategoryChange = (value: string) => {
     const nextCategory = categories.find((category) => category.id === value);
-    const nextTypes = getProductTypesForCategory(nextCategory);
+    const nextTypes = mergeProductTypeConfigs(getProductTypesForCategory(nextCategory), nextCategory?.productTypes ?? []);
     setCategoryId(value);
     setProductTypeKey(nextTypes.length === 1 ? nextTypes[0].key : "");
     setCategoryAttributes({});
   };
   const handleProductTypeChange = (value: string) => {
-    const nextType = findProductTypeConfig(selectedCategory, value);
+    const nextType = selectableProductTypes.find((type) => type.key === value) ?? findProductTypeConfig(selectedCategory, value);
     const allowedFields = new Set(nextType.fields.map((field) => field.key));
     setProductTypeKey(value);
     setCategoryAttributes((current) => Object.fromEntries(Object.entries(current).filter(([key]) => allowedFields.has(key))));
@@ -2324,15 +2365,36 @@ export default function SellerProducts() {
                           const selectValue = field.type === "select"
                             ? field.options?.find((option) => option.toLowerCase() === fieldValue.toLowerCase()) || ""
                             : fieldValue;
+                          const multiValues = fieldValue.split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
                           return <div key={field.key}>
-                            <label htmlFor={`product-spec-${field.key}`} className="text-sm font-medium text-foreground">{field.label}{requiredSpecificationKeys.has(field.key) ? " *" : ""}</label>
-                            {field.type === "select" ? (
+                            <label htmlFor={`product-spec-${field.key}`} className="text-sm font-medium text-foreground">{field.label}{requiredSpecificationKeys.has(field.key) ? " *" : ""}{field.unit ? ` (${field.unit})` : ""}</label>
+                            {field.type === "select" || field.type === "boolean" ? (
                               <Select value={selectValue} onValueChange={(value) => updateCategoryAttribute(field.key, value)}>
                                 <SelectTrigger id={`product-spec-${field.key}`} className="mt-1"><SelectValue placeholder={`Select ${field.label.toLowerCase()}`} /></SelectTrigger>
                                 <SelectContent>
-                                  {(field.options || []).map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+                                  {(field.type === "boolean" ? ["Yes", "No"] : (field.options || [])).map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                                 </SelectContent>
                               </Select>
+                            ) : field.type === "multiselect" ? (
+                              <div id={`product-spec-${field.key}`} className="mt-2 grid gap-2 rounded-md border border-input p-3">
+                                {(field.options || []).map((option) => {
+                                  const checked = multiValues.includes(option.toLowerCase());
+                                  return <label key={option} className="flex items-center gap-2 text-sm font-normal text-foreground">
+                                    <Checkbox
+                                      checked={checked}
+                                      onCheckedChange={(next) => {
+                                        const nextValues = next
+                                          ? [...multiValues, option.toLowerCase()]
+                                          : multiValues.filter((value) => value !== option.toLowerCase());
+                                        const canonical = nextValues.map((value) => field.options?.find((candidate) => candidate.toLowerCase() === value) || value).join(", ");
+                                        updateCategoryAttribute(field.key, canonical);
+                                      }}
+                                    />
+                                    <span>{option}</span>
+                                  </label>;
+                                })}
+                                {(field.options || []).length === 0 && <p className="text-xs text-muted-foreground">No options configured yet. Ask an administrator to add options for this field.</p>}
+                              </div>
                             ) : field.type === "textarea" ? (
                               <Textarea
                                 value={fieldValue}
@@ -2345,12 +2407,14 @@ export default function SellerProducts() {
                               />
                             ) : (
                               <Input
-                                type={field.type === "date" ? "date" : "text"}
+                                type={field.type === "date" || field.type === "number" || field.type === "url" ? field.type : "text"}
                                 value={fieldValue}
                                 onChange={(e) => updateCategoryAttribute(field.key, e.target.value)}
                                 onBlur={(e) => handleCategoryAttributeBlur(field, e.target.value)}
                                 id={`product-spec-${field.key}`}
                                 placeholder={field.placeholder}
+                                min={field.validation?.minValue}
+                                max={field.validation?.maxValue}
                                 className="mt-1"
                               />
                             )}

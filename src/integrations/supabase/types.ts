@@ -201,6 +201,121 @@ export type Database = {
         }
         Relationships: []
       }
+      product_attribute_definitions: {
+        Row: {
+          created_at: string
+          field_type: string
+          filterable: boolean
+          help_text: string | null
+          id: string
+          is_active: boolean
+          key: string
+          label: string
+          options: Json
+          placeholder: string | null
+          product_type_id: string
+          required: boolean
+          searchable: boolean
+          sort_order: number
+          unit: string | null
+          updated_at: string
+          validation: Json
+        }
+        Insert: {
+          created_at?: string
+          field_type?: string
+          filterable?: boolean
+          help_text?: string | null
+          id?: string
+          is_active?: boolean
+          key: string
+          label: string
+          options?: Json
+          placeholder?: string | null
+          product_type_id: string
+          required?: boolean
+          searchable?: boolean
+          sort_order?: number
+          unit?: string | null
+          updated_at?: string
+          validation?: Json
+        }
+        Update: {
+          created_at?: string
+          field_type?: string
+          filterable?: boolean
+          help_text?: string | null
+          id?: string
+          is_active?: boolean
+          key?: string
+          label?: string
+          options?: Json
+          placeholder?: string | null
+          product_type_id?: string
+          required?: boolean
+          searchable?: boolean
+          sort_order?: number
+          unit?: string | null
+          updated_at?: string
+          validation?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_attribute_definitions_product_type_id_fkey"
+            columns: ["product_type_id"]
+            isOneToOne: false
+            referencedRelation: "product_type_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_type_definitions: {
+        Row: {
+          category_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          key: string
+          label: string
+          sort_order: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          key: string
+          label: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          key?: string
+          label?: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_type_definitions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_collection_products: {
         Row: {
           collection_id: string

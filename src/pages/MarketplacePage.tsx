@@ -38,6 +38,7 @@ import { getProductPath } from "@/lib/productUrls";
 import { getCategoryPath, normalizeCategorySlug } from "@/lib/categoryUrls";
 import { buildDepartmentSeo } from "@/lib/pageSeo";
 import { hydrateProductSeoSlugs } from "@/lib/productSeoSlugHydration";
+import { loadProductTypeSchemas, type ProductAttributeSchema } from "@/lib/productAttributeSchema";
 
 type SellerProfilePublic = Database["public"]["Views"]["seller_profiles_public"]["Row"];
 
@@ -544,6 +545,18 @@ export default function MarketplacePage() {
   };
 
   const selectedCategoryRecord = categories.find(c => c.id === selectedCategory) || categoryFromRoute;
+  const [dynamicFilterFields, setDynamicFilterFields] = useState<ProductAttributeSchema[]>([]);
+  useEffect(() => {
+    let alive = true;
+    if (!selectedCategoryRecord?.id) {
+      setDynamicFilterFields([]);
+      return () => { alive = false; };
+    }
+    void loadProductTypeSchemas({ categoryId: selectedCategoryRecord.id }).then((result) => {
+      if (alive) setDynamicFilterFields(result.schemas.flatMap((schema) => schema.fields).filter((field) => field.filterable && field.isActive !== false));
+    });
+    return () => { alive = false; };
+  }, [selectedCategoryRecord?.id]);
   const selectedCategoryIds = useMemo(
     () => getCategoryTreeIds(categories, selectedCategory),
     [categories, selectedCategory],
@@ -640,9 +653,13 @@ export default function MarketplacePage() {
     () => products.filter(product => !selectedCategory || Boolean(selectedCategoryIds?.has(product.category_id ?? ""))),
     [products, selectedCategory, selectedCategoryIds]
   );
+  const categoryFilterKeys = useMemo(
+    () => [...new Set([...selectedCategoryConfig.filters, ...dynamicFilterFields.map((field) => field.key)])],
+    [dynamicFilterFields, selectedCategoryConfig],
+  );
   const categoryFilterOptions = useMemo(() => {
     const options: Record<string, string[]> = {};
-    selectedCategoryConfig.filters.forEach(filter => {
+    categoryFilterKeys.forEach(filter => {
       const values = new Set<string>();
       selectedCategoryProducts.forEach(product => {
         const value = attributeValue(product, filter);
@@ -651,7 +668,7 @@ export default function MarketplacePage() {
       options[filter] = Array.from(values).sort((a, b) => a.localeCompare(b)).slice(0, 12);
     });
     return options;
-  }, [selectedCategoryConfig, selectedCategoryProducts]);
+  }, [categoryFilterKeys, selectedCategoryProducts]);
   const activeFilterCount = countActive(filters);
   // The route already tells us a category and its sort control will render;
   // include it before category metadata arrives so the mobile controls do not
@@ -793,7 +810,7 @@ export default function MarketplacePage() {
                   onChange={setFilters}
                   activeCount={activeFilterCount}
                   categoryName={selectedCategoryRecord?.name}
-                  categoryFilters={selectedCategoryRecord ? selectedCategoryConfig.filters : []}
+                  categoryFilters={selectedCategoryRecord ? categoryFilterKeys : []}
                   categoryFilterOptions={selectedCategoryRecord ? categoryFilterOptions : {}}
                 />
               </div>
@@ -918,7 +935,7 @@ export default function MarketplacePage() {
                   <MarketplaceFilters
                     value={filters} onChange={setFilters} activeCount={activeFilterCount}
                     categoryName={selectedCategoryRecord?.name}
-                    categoryFilters={selectedCategoryRecord ? selectedCategoryConfig.filters : []}
+                    categoryFilters={selectedCategoryRecord ? categoryFilterKeys : []}
                     categoryFilterOptions={selectedCategoryRecord ? categoryFilterOptions : {}}
                   />
                 </div>

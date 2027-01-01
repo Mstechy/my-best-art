@@ -3,9 +3,16 @@ export type CategoryAttribute = {
   label: string;
   placeholder?: string;
   helpText?: string;
-  type?: "text" | "select" | "textarea" | "date";
+  type?: "text" | "textarea" | "select" | "multiselect" | "number" | "boolean" | "date" | "url";
   options?: string[];
   required?: boolean;
+  unit?: string;
+  validation?: {
+    minLength?: number;
+    maxLength?: number;
+    minValue?: number;
+    maxValue?: number;
+  };
 };
 
 export type ProductTypeConfig = {

@@ -27,7 +27,7 @@ interface FilterFieldsProps {
   onReset: () => void;
 }
 
-const formatFilterLabel = (key: string) => key.replace(/([A-Z])/g, " $1").replace(/^\w/, c => c.toUpperCase());
+const formatFilterLabel = (key: string) => key.replace(/[_-]+/g, " ").replace(/([A-Z])/g, " $1").replace(/^\w/, c => c.toUpperCase());
 
 /**
  * The filter controls are shared by the desktop refinement rail and the

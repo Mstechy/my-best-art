@@ -5,6 +5,7 @@ export type SellerCategoryPolicyRecord = {
   name?: string | null;
   slug?: string | null;
   is_active?: boolean | null;
+  schema_ready?: boolean | null;
 };
 
 /**
@@ -29,9 +30,14 @@ export function filterSellerCategories<T extends SellerCategoryPolicyRecord>(
 export function getSellerCategoryPolicy(
   category: SellerCategoryPolicyRecord | null | undefined,
   currentCategoryId?: string | null,
+  options: { schemaReady?: boolean } = {},
 ) {
   const available = Boolean(category) && isSellerCategoryAvailable(category!, currentCategoryId);
-  const schemaReady = Boolean(category) && getCategorySchemaSummary(category).status !== "unmapped";
+  const schemaReady = Boolean(category) && (
+    options.schemaReady === true
+    || category?.schema_ready === true
+    || getCategorySchemaSummary(category).status !== "unmapped"
+  );
 
   return {
     available,

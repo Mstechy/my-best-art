@@ -30,4 +30,14 @@ describe("category schema registry", () => {
     expect(summary.status).toBe("unmapped");
     expect(summary.statusLabel).toBe("Schema review needed");
   });
+
+  it("recognizes an administrator-defined schema for a new department", () => {
+    const summary = getCategorySchemaSummary(
+      { slug: "home-studio" },
+      { productTypes: [{ key: "acoustic-panels", label: "Acoustic panels", fields: [{ key: "material", label: "Material" }] }] },
+    );
+
+    expect(summary.status).toBe("dedicated");
+    expect(summary.productTypes[0]?.key).toBe("acoustic-panels");
+  });
 });

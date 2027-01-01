@@ -5,7 +5,7 @@
  * instead of declarations. Both the page and the health helper share these
  * shapes, so they live together rather than being duplicated per call site.
  */
-import { findProductTypeConfig, getCategoryAttributes, getProductType, getRequiredFields } from "@/lib/categoryConfig";
+import { findProductTypeConfig, getCategoryAttributes, getProductType, getRequiredFields, type ProductTypeConfig } from "@/lib/categoryConfig";
 import { getProductTitleQuality } from "@/lib/productListingPresentation";
 
 interface Category {
@@ -14,6 +14,8 @@ interface Category {
   slug: string;
   parent_id?: string | null;
   is_active?: boolean | null;
+  schema_ready?: boolean | null;
+  productTypes?: ProductTypeConfig[];
 }
 
 interface ProductImage {

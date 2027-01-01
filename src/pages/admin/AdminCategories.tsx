@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getCategorySchemaSummary } from "@/lib/categorySchemaRegistry";
+import { loadProductTypeSchemas } from "@/lib/productAttributeSchema";
+import type { ProductTypeConfig } from "@/lib/categoryConfig";
 import { getCategoryPath } from "@/lib/categoryUrls";
 import { checkImageUpload, readImageDimensionsFromFile } from "@/lib/imageDimensions";
 
@@ -24,6 +26,7 @@ type CategoryRecord = {
   image_url: string | null;
   is_active: boolean;
   sort_order: number;
+  productTypes?: ProductTypeConfig[];
 };
 
 type CategoryForm = {
@@ -86,11 +89,14 @@ export default function AdminCategories() {
 
   const fetchCategories = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await (supabase as any)
-      .from("categories")
-      .select("id,name,slug,icon,parent_id,description,image_url,is_active,sort_order")
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
+    const [{ data, error }, schemaResult] = await Promise.all([
+      (supabase as any)
+        .from("categories")
+        .select("id,name,slug,icon,parent_id,description,image_url,is_active,sort_order")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+      loadProductTypeSchemas(),
+    ]);
 
     if (error) {
       toast({ title: "Could not load categories", description: error.message, variant: "destructive" });
@@ -101,6 +107,7 @@ export default function AdminCategories() {
         description: category.description ?? null,
         image_url: category.image_url ?? null,
         is_active: category.is_active !== false,
+        productTypes: schemaResult.schemas.filter((schema) => schema.categoryId === category.id),
       })));
     }
     setLoading(false);
@@ -115,10 +122,13 @@ export default function AdminCategories() {
     return categories.filter((category) => !blocked.has(category.id));
   }, [categories, editingId]);
 
-  const formSchema = useMemo(
-    () => getCategorySchemaSummary({ name: form.name, slug: form.slug }),
-    [form.name, form.slug],
-  );
+  const formSchema = useMemo(() => {
+    const currentCategory = editingId ? categories.find((category) => category.id === editingId) : null;
+    return getCategorySchemaSummary(
+      { name: form.name, slug: form.slug },
+      { productTypes: currentCategory?.productTypes },
+    );
+  }, [categories, editingId, form.name, form.slug]);
 
   const startCreate = () => {
     setEditingId(null);
@@ -189,7 +199,10 @@ export default function AdminCategories() {
       toast({ title: "Invalid parent", description: "A category cannot be placed under one of its own children.", variant: "destructive" });
       return;
     }
-    const schema = getCategorySchemaSummary({ name, slug });
+    const schema = getCategorySchemaSummary(
+      { name, slug },
+      { productTypes: editingId ? categories.find((category) => category.id === editingId)?.productTypes : undefined },
+    );
     if (form.isActive && schema.status === "unmapped") {
       toast({
         title: "Category schema review required",
@@ -233,7 +246,7 @@ export default function AdminCategories() {
 
   const toggleCategory = async (category: CategoryRecord) => {
     const nextActive = !category.is_active;
-    if (nextActive && getCategorySchemaSummary(category).status === "unmapped") {
+    if (nextActive && getCategorySchemaSummary(category, { productTypes: category.productTypes }).status === "unmapped") {
       toast({
         title: "Category schema review required",
         description: "This category cannot be activated until its product types and required fields are reviewed.",
@@ -260,9 +273,10 @@ export default function AdminCategories() {
         <div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground"><FolderTree className="h-4 w-4" /> Catalogue architecture</div>
           <h1 className="mt-2 font-display text-3xl font-bold text-foreground">Category management</h1>
-          <p className="mt-1 max-w-2xl text-muted-foreground">Create a controlled department tree for buyer discovery and seller listing assignment. Archive categories instead of deleting them.</p>
+          <p className="mt-1 max-w-2xl text-muted-foreground">Create a controlled department tree for buyer discovery and seller listing assignment. Archive categories instead of deleting them; define seller fields in the product schema builder.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/product-schemas" className="inline-flex min-h-10 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted">Manage product schemas</Link>
           <Button type="button" variant="outline" onClick={() => void fetchCategories()} disabled={loading}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
           <Button type="button" onClick={startCreate}><Plus className="mr-2 h-4 w-4" />New category</Button>
         </div>
@@ -318,7 +332,7 @@ export default function AdminCategories() {
           <CardContent className="space-y-2">
             {loading ? <div className="py-12 text-center text-sm text-muted-foreground">Loading categories...</div> : categories.length === 0 ? <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No categories found.</div> : categories.map((category) => {
               const childCount = categories.filter((candidate) => candidate.parent_id === category.id).length;
-              const schema = getCategorySchemaSummary(category);
+              const schema = getCategorySchemaSummary(category, { productTypes: category.productTypes });
               return <div key={category.id} className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold text-foreground">{categoryPath(category, categories)}</p><Badge variant={category.is_active ? "secondary" : "outline"}>{category.is_active ? "Active" : "Archived"}</Badge><Badge variant={schema.status === "unmapped" ? "outline" : "secondary"}>{schema.statusLabel}</Badge></div><p className="mt-1 text-xs text-muted-foreground">/{category.slug} · {childCount} direct child{childCount === 1 ? "" : "ren"} · {schema.productTypes.length} product type{schema.productTypes.length === 1 ? "" : "s"} · order {category.sort_order}</p></div>
                 <div className="flex shrink-0 items-center gap-2"><Link to={getCategoryPath(category.slug)} target="_blank" className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><ExternalLink className="h-3.5 w-3.5" />View</Link><Button type="button" variant="outline" size="sm" onClick={() => startEdit(category)}><Pencil className="mr-1.5 h-3.5 w-3.5" />Edit</Button><Button type="button" variant="ghost" size="sm" onClick={() => void toggleCategory(category)} title={category.is_active ? "Archive category" : "Activate category"}>{category.is_active ? <ToggleRight className="h-5 w-5 text-primary" /> : <ToggleLeft className="h-5 w-5 text-muted-foreground" />}</Button></div>

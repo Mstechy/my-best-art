@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { getProductTypesForCategory, getRequiredFields } from "@/lib/categoryConfig";
+import { mergeProductTypeConfigs } from "@/lib/productAttributeSchema";
 import { buildSellerProductCsvErrorReport, buildSellerProductCsvTemplate, CSV_IGNORE_COLUMN, CSV_MAPPABLE_HEADERS, CSV_UNMAPPED_COLUMN, getSellerProductCsvHeaders, isSellerProductSpreadsheetFileName, readSellerProductSpreadsheet, suggestSellerProductCsvMapping, SELLER_PRODUCT_CSV_GUIDE, SELLER_PRODUCT_CSV_TEMPLATE, validateSellerProductCsv, type CsvCategory, type CsvColumnMapping, type CsvProduct, type CsvRowError } from "@/lib/sellerProductCsv";
 
 type ImportStatus = "ready" | "imported" | "error";
@@ -47,7 +48,7 @@ function categoryReferenceCsv(categories: CsvCategory[]) {
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
   const records = [
     ["category_slug", "category_name", "product_type_key", "product_type_label", "required_attribute_columns", "all_attribute_columns"],
-    ...categories.flatMap((category) => getProductTypesForCategory(category).map((type) => [
+    ...categories.flatMap((category) => mergeProductTypeConfigs(getProductTypesForCategory(category), category.productTypes ?? []).map((type) => [
       category.slug,
       category.name,
       type.key,
@@ -129,7 +130,10 @@ export default function SellerProductCsvImporter({
 
   const templateCategory = categories.find((category) => category.slug === templateCategorySlug);
   const templateProductTypes = useMemo(
-    () => getProductTypesForCategory(templateCategory),
+    () => mergeProductTypeConfigs(
+      getProductTypesForCategory(templateCategory),
+      (templateCategory?.productTypes ?? []) as never,
+    ),
     [templateCategory],
   );
   const templateProductType = templateProductTypes.find((type) => type.key === templateProductTypeKey);

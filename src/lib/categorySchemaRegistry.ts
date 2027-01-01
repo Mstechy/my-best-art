@@ -5,6 +5,7 @@ import {
   getRequiredFields,
   normalizeCategoryKey,
   type CategoryConfig,
+  type ProductTypeConfig,
 } from "@/lib/categoryConfig";
 
 export type CategorySchemaStatus = "dedicated" | "general_catalog" | "unmapped";
@@ -36,18 +37,23 @@ const getConfigKey = (config: CategoryConfig) =>
  */
 export const getCategorySchemaSummary = (
   category?: { name?: string | null; slug?: string | null } | null,
+  options: { productTypes?: ProductTypeConfig[] } = {},
 ): CategorySchemaSummary => {
   const categoryKey = normalizeCategoryKey(category);
   const config = findCategoryConfig(category);
   const configKey = getConfigKey(config);
   const isKnownAlias = Boolean(categoryKey) && config.aliases.includes(categoryKey);
-  const status: CategorySchemaStatus = configKey !== "general"
+  const persistedProductTypes = options.productTypes ?? [];
+  const status: CategorySchemaStatus = persistedProductTypes.length > 0 || configKey !== "general"
     ? "dedicated"
     : isKnownAlias
       ? "general_catalog"
       : "unmapped";
 
-  const productTypes = getProductTypesForCategory(category).map((productType) => ({
+  const sourceProductTypes = persistedProductTypes.length > 0
+    ? persistedProductTypes
+    : getProductTypesForCategory(category);
+  const productTypes = sourceProductTypes.map((productType) => ({
     key: productType.key,
     label: productType.label,
     fieldCount: productType.fields.length,
