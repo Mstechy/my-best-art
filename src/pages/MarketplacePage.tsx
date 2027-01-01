@@ -71,7 +71,7 @@ interface Product {
   relevance?: number;
 }
 
-interface Category { id: string; name: string; slug: string; icon?: string; parent_id?: string | null; image_url?: string | null; }
+interface Category { id: string; name: string; slug: string; icon?: string; parent_id?: string | null; image_url?: string | null; description?: string | null; is_active?: boolean | null; }
 interface CatalogueCursor { relevance: number; createdAt: string; id: string; }
 const CATALOGUE_PAGE_SIZE = 24;
 
@@ -614,14 +614,21 @@ export default function MarketplacePage() {
   // schema. The structured payload is memoised because it is an effect dependency and
   // this page re-renders on every keystroke and scroll.
   const departmentSeo = useMemo(
-    () => selectedCategoryRecord ? buildDepartmentSeo({ slug: selectedCategoryRecord.slug, name: selectedCategoryRecord.name }) : null,
+    () => selectedCategoryRecord ? buildDepartmentSeo({
+      slug: selectedCategoryRecord.slug,
+      name: selectedCategoryRecord.name,
+      description: selectedCategoryRecord.description,
+      image: selectedCategoryRecord.image_url,
+    }) : null,
     [selectedCategoryRecord],
   );
   const departmentUrl = departmentSeo?.url || "/marketplace";
+  const categoryDescription = selectedCategoryRecord?.description?.trim() || t("marketplace.categoryDescription", { category: selectedCategoryRecord?.name || "" });
+  const hasManagedCategoryLandingContent = Boolean(selectedCategoryRecord?.description?.trim() || selectedCategoryRecord?.image_url);
   useSEO({
     title: selectedCategoryRecord ? selectedCategoryRecord.name : t("marketplace.title"),
     description: selectedCategoryRecord
-      ? t("marketplace.categoryDescription", { category: selectedCategoryRecord.name })
+      ? categoryDescription
       : t("marketplace.defaultDescription"),
     url: departmentUrl,
     type: "website",
@@ -818,13 +825,28 @@ export default function MarketplacePage() {
               <h1 className="text-2xl font-black tracking-tight text-[#111111] dark:text-[#FAF5F2] leading-[1.1] font-sans mb-2 sm:text-3xl">
                 {selectedCategoryRecord?.name || t("marketplace.title")}
               </h1>
-              <p className="max-w-2xl text-[13px] text-[#6E6C64] dark:text-[#A0A0A0] mb-4">
-                {isVisualSearch
-                  ? (filtered.length > 0 ? t("marketplace.imageSearchActive") : t("marketplace.imageSearchFallback"))
-                  : selectedCategoryRecord
-                    ? t("marketplace.categoryDescription", { category: selectedCategoryRecord.name })
-                    : t("marketplace.defaultDescription")}
-              </p>
+              {selectedCategoryRecord && hasManagedCategoryLandingContent && !isVisualSearch ? (
+                <section className="mb-5 flex items-center gap-4 rounded-2xl border border-[#E8E1D7] bg-[#FFFDF8] p-3.5 dark:border-[#3A352B] dark:bg-[#211F1A]" aria-label={`${selectedCategoryRecord.name} category introduction`}>
+                  {selectedCategoryRecord.image_url && (
+                    <img
+                      src={selectedCategoryRecord.image_url}
+                      alt=""
+                      width="112"
+                      height="80"
+                      loading="eager"
+                      decoding="async"
+                      className="h-20 w-28 shrink-0 rounded-xl object-cover"
+                    />
+                  )}
+                  <p className="text-[13px] leading-relaxed text-[#6E6C64] dark:text-[#A0A0A0]">{categoryDescription}</p>
+                </section>
+              ) : (
+                <p className="mb-4 max-w-2xl text-[13px] text-[#6E6C64] dark:text-[#A0A0A0]">
+                  {isVisualSearch
+                    ? (filtered.length > 0 ? t("marketplace.imageSearchActive") : t("marketplace.imageSearchFallback"))
+                    : selectedCategoryRecord ? categoryDescription : t("marketplace.defaultDescription")}
+                </p>
+              )}
               {(departmentShortcuts.length > 0 || discoveryShortcutsPending) && (
                 <section
                   className="mb-6 min-h-[174px]"

@@ -25,7 +25,7 @@ export type ProductImageRow = {
 };
 
 export type Product = { id: string; seo_slug?: string | null; title: string; price: number; compare_at_price: number | null; currency: string; seller_id: string; stock_quantity: number; average_rating: number; review_count: number; ships_to: string[] | null; flash_deal_end_at: string | null; created_at: string; product_images: ProductImageRow[] };
-export type Category = { id: string; name: string; slug: string; icon?: string; parent_id?: string | null; image_url?: string | null };
+export type Category = { id: string; name: string; slug: string; icon?: string; parent_id?: string | null; image_url?: string | null; description?: string | null; is_active?: boolean | null };
 export type Seller = { full_name: string | null; is_verified: boolean };
 export type FeedItem = Product & { sold_count: number; trend_score: number };
 export type FeedName = "flash_deals" | "best_sellers" | "new_arrivals" | "trending" | "recommended";
@@ -86,12 +86,12 @@ export function useHomepageCategories() {
     supabaseKeys.rpc("homepage_categories"),
     async () => {
       const [categoriesRes, countsRes] = await Promise.all([
-        (supabase as any).from("categories").select("id,name,slug,icon,parent_id,image_url").order("sort_order"),
+        (supabase as any).from("categories").select("id,name,slug,icon,parent_id,image_url,description,is_active").order("sort_order"),
         (supabase as any).rpc("homepage_category_counts"),
       ]);
       if (categoriesRes.error) throw categoriesRes.error;
       if (countsRes.error) throw countsRes.error;
-      const categories = (categoriesRes.data ?? []) as Category[];
+      const categories = ((categoriesRes.data ?? []) as Category[]).filter((category) => category.is_active !== false);
       const counts = Object.fromEntries(
         ((countsRes.data ?? []) as any[]).map((row: any) => [row.category_id, Number(row.product_count)])
       );
@@ -168,7 +168,7 @@ export function useMarketplaceCategories() {
     supabaseKeys.rpc("marketplace_categories"),
     async () => {
       const [categoriesRes, countsRes] = await Promise.all([
-        (supabase as any).from("categories").select("id,name,slug,icon,parent_id,image_url").order("sort_order"),
+        (supabase as any).from("categories").select("id,name,slug,icon,parent_id,image_url,description,is_active").order("sort_order"),
         (supabase as any).rpc("homepage_category_counts"),
       ]);
       if (categoriesRes.error) throw categoriesRes.error;
@@ -176,7 +176,7 @@ export function useMarketplaceCategories() {
       const counts = Object.fromEntries(
         ((countsRes.data ?? []) as any[]).map((row: any) => [row.category_id, Number(row.product_count)]),
       ) as Record<string, number>;
-      const categories = (categoriesRes.data ?? []) as Category[];
+      const categories = ((categoriesRes.data ?? []) as Category[]).filter((category) => category.is_active !== false);
       const populatedIds = categories
         .filter((category) => (counts[category.id] ?? 0) > 0)
         .map((category) => category.id);

@@ -281,13 +281,15 @@ export function buildLegalPageDescription(fallbackTitle: string, body: string | 
  * prerendered file for `/categories/electronics` and the page a visitor sees
  * after React mounts are the same document.
  */
-export function buildDepartmentSeo(input: { slug: string; name: string }): PageSeoInput {
+export function buildDepartmentSeo(input: { slug: string; name: string; description?: string | null; image?: string | null }): PageSeoInput {
   const url = getCategoryPath(input.slug);
   const absoluteUrl = resolveSiteUrl(url);
+  const description = buildPageDescription(input.description, buildCategoryDescription(input.name));
   return {
     url,
     title: input.name,
-    description: buildCategoryDescription(input.name),
+    description,
+    image: input.image || undefined,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -295,6 +297,8 @@ export function buildDepartmentSeo(input: { slug: string; name: string }): PageS
           "@type": "CollectionPage",
           "@id": `${absoluteUrl}#collection`,
           url: absoluteUrl,
+          description,
+          ...(input.image ? { image: input.image } : {}),
           breadcrumb: { "@id": `${absoluteUrl}#breadcrumb` },
         },
         {

@@ -223,6 +223,22 @@ describe("the registry against the app it describes", () => {
     expect(breadcrumb.itemListElement[2].name).toBe("Phones & Accessories");
   });
 
+  it("uses managed category copy and artwork when a landing page provides them", () => {
+    const department = buildDepartmentSeo({
+      slug: "fashion",
+      name: "Fashion",
+      description: "Curated clothing, shoes, and accessories from independent sellers.",
+      image: "https://cdn.example.test/fashion.webp",
+    });
+    const document = department.structuredData as Record<string, any>;
+    const collection = (document["@graph"] as Record<string, any>[]).find((node) => node["@type"] === "CollectionPage");
+
+    expect(department.description).toBe("Curated clothing, shoes, and accessories from independent sellers.");
+    expect(department.image).toBe("https://cdn.example.test/fashion.webp");
+    expect(collection.description).toBe(department.description);
+    expect(collection.image).toBe(department.image);
+  });
+
   it("holds every description that is not run through the truncator to the SERP cap", () => {
     // The builders truncate. The constants are typed by hand and reach the head
     // unfiltered, so nothing else would catch one growing past the point where

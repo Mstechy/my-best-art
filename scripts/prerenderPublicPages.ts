@@ -58,6 +58,8 @@ interface SitePageRow {
 interface CategoryRow {
   slug: string;
   name: string;
+  description?: string | null;
+  is_active?: boolean | null;
 }
 
 interface CategoryCountRow {
@@ -227,15 +229,15 @@ async function departmentRoutes(supabase: ResolvedSupabase): Promise<RouteSet> {
   // inventory. Keep empty departments in the interactive directory as upcoming,
   // but do not prerender or submit them to search engines.
   const [rows, counts] = await Promise.all([
-    fetchRows<CategoryRow & { id: string }>(supabase, "categories", "select=id,slug,name&order=sort_order"),
+    fetchRows<CategoryRow & { id: string }>(supabase, "categories", "select=id,slug,name,description,is_active&order=sort_order"),
     fetchRows<CategoryCountRow>(supabase, "rpc/homepage_category_counts", ""),
   ]);
   const liveCategoryIds = new Set(counts.filter((row) => Number(row.product_count) > 0).map((row) => row.category_id));
-  const usable = rows.filter((row) => Boolean(row.id && row.slug && row.name && liveCategoryIds.has(row.id)));
+  const usable = rows.filter((row) => Boolean(row.id && row.slug && row.name && row.is_active !== false && liveCategoryIds.has(row.id)));
   return {
     routes: usable.map((row) => ({
       path: `/categories/${row.slug}`,
-      seo: buildDepartmentSeo({ slug: row.slug, name: row.name }),
+      seo: buildDepartmentSeo({ slug: row.slug, name: row.name, description: row.description }),
     })),
     links: usable.map((row) => ({ href: `/categories/${row.slug}`, label: row.name })),
   };
