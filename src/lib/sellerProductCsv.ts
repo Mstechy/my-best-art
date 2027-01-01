@@ -1,4 +1,5 @@
 import { getProductTypesForCategory, getRequiredFields, type ProductTypeConfig } from "@/lib/categoryConfig";
+import { getSellerCategoryPolicy } from "@/lib/sellerListing/categoryPolicy";
 import { isValidGtin } from "@/lib/googleFeed";
 import { LISTING_CURRENCIES } from "@/lib/sellerListing/listingForm";
 
@@ -34,6 +35,7 @@ export interface CsvCategory {
   id: string;
   name: string;
   slug: string;
+  is_active?: boolean | null;
 }
 
 export interface CsvProduct {
@@ -415,6 +417,10 @@ export function validateSellerProductCsv(csv: string, categories: CsvCategory[],
 
     const category = categoryFor(row.category_slug ?? "", categories);
     if (!category) rowErrors.push(`Category "${row.category_slug || "(blank)"}" was not found. Use a category name or slug from the template instructions.`);
+    const categoryPolicy = category ? getSellerCategoryPolicy(category) : null;
+    if (categoryPolicy && !categoryPolicy.canSubmit) {
+      rowErrors.push(categoryPolicy.reason ?? "This category is not ready for seller listings.");
+    }
     const productType = category ? productTypeFor(category, row.product_type ?? "") : undefined;
     if (category && !productType) {
       rowErrors.push(`Product type "${row.product_type || "(blank)"}" is not available for ${category.name}.`);

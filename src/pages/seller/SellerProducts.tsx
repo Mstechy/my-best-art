@@ -33,6 +33,7 @@ import { googleFeedIssues, isValidGtin } from "@/lib/googleFeed";
 import { normalizeSellerListingDescription, normalizeSellerListingTitle, normalizeSellerListingValue } from "@/lib/sellerProductCsv";
 import { buildSellerListingSuggestions } from "@/lib/sellerListingAssistant";
 import { getSellerListingGuidance } from "@/lib/sellerListing/listingGuidance";
+import { filterSellerCategories, getSellerCategoryPolicy } from "@/lib/sellerListing/categoryPolicy";
 import { useCurrency } from "@/hooks/useCurrency";
 import SellerProductCsvImporter from "@/components/seller/SellerProductCsvImporter";
 
@@ -975,6 +976,13 @@ export default function SellerProducts() {
       setFormTab("basic");
       return;
     }
+    const categoryForSubmission = categories.find(c => c.id === categoryId) ?? null;
+    const categoryPolicy = getSellerCategoryPolicy(categoryForSubmission, categoryId);
+    if (!categoryPolicy.canSubmit) {
+      toast({ title: "Category is not ready for seller listings", description: categoryPolicy.reason ?? "Choose a supported category before submitting this product.", variant: "destructive" });
+      setFormTab("basic");
+      return;
+    }
     if (!productTypeKey) {
       toast({ title: "Choose a product type", description: "Select a product type so buyers see the right details.", variant: "destructive" });
       setFormTab("basic");
@@ -1671,6 +1679,10 @@ export default function SellerProducts() {
   });
 
   const selectedCategory = categories.find(c => c.id === categoryId) || null;
+  const sellerSelectableCategories = useMemo(
+    () => filterSellerCategories(categories, categoryId),
+    [categories, categoryId],
+  );
   const selectedCategoryConfig = findCategoryConfig(selectedCategory);
   const selectedCategorySchema = getCategorySchemaSummary(selectedCategory);
   const selectableProductTypes = getProductTypesForCategory(selectedCategory);
@@ -1874,7 +1886,7 @@ export default function SellerProducts() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <SellerProductCsvImporter categories={categories} categoriesLoading={categoriesLoading} onImported={() => { void fetchProducts(); }} />
+            <SellerProductCsvImporter categories={sellerSelectableCategories} categoriesLoading={categoriesLoading} onImported={() => { void fetchProducts(); }} />
             <Button onClick={openNewProduct} className="gap-2 gradient-seller text-primary-foreground shadow-glow-seller">
               {listingMinimized ? <><Play className="h-4 w-4" /> Continue listing</> : <><Plus className="h-4 w-4" /> Add Product</>}
             </Button>
@@ -1942,13 +1954,13 @@ export default function SellerProducts() {
                     <Select value={categoryId} onValueChange={handleCategoryChange}>
                       <SelectTrigger id="product-category" className="mt-1"><SelectValue placeholder="Select category" /></SelectTrigger>
                       <SelectContent>
-                        {categories.map(c => <SelectItem key={c.id} value={c.id}>{getCategoryPathLabel(c, categories)}</SelectItem>)}
+                        {sellerSelectableCategories.map(c => <SelectItem key={c.id} value={c.id}>{getCategoryPathLabel(c, categories)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                     <p className="mt-1 text-xs text-muted-foreground">Choose a category first so the listing can show the right product details.</p>
                     {categoryId && selectedCategorySchema.status === "unmapped" && (
                       <p className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
-                        This category uses the general listing template. Complete schema review before activating category-specific filters or relying on specialized comparison fields.
+                        This category is not ready for seller listings yet. An administrator must approve its product schema before products can be submitted here.
                       </p>
                     )}
                   </div>

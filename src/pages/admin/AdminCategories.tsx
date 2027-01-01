@@ -189,6 +189,15 @@ export default function AdminCategories() {
       toast({ title: "Invalid parent", description: "A category cannot be placed under one of its own children.", variant: "destructive" });
       return;
     }
+    const schema = getCategorySchemaSummary({ name, slug });
+    if (form.isActive && schema.status === "unmapped") {
+      toast({
+        title: "Category schema review required",
+        description: "Save this category inactive first. Add and review its product types and required fields before activating seller listings.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setSaving(true);
     const payload = {
@@ -224,6 +233,14 @@ export default function AdminCategories() {
 
   const toggleCategory = async (category: CategoryRecord) => {
     const nextActive = !category.is_active;
+    if (nextActive && getCategorySchemaSummary(category).status === "unmapped") {
+      toast({
+        title: "Category schema review required",
+        description: "This category cannot be activated until its product types and required fields are reviewed.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (!nextActive && categories.some((candidate) => candidate.parent_id === category.id && candidate.is_active)) {
       toast({ title: "Move or archive child categories first", description: "An active parent cannot be hidden while it still has active children.", variant: "destructive" });
       return;

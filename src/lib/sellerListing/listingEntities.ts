@@ -13,6 +13,7 @@ interface Category {
   name: string;
   slug: string;
   parent_id?: string | null;
+  is_active?: boolean | null;
 }
 
 interface ProductImage {

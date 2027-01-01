@@ -5,6 +5,8 @@ import { getProductTypesForCategory } from "@/lib/categoryConfig";
 
 const fashion = { id: "fashion-id", name: "Fashion", slug: "fashion" };
 const electronics = { id: "electronics-id", name: "Electronics", slug: "electronics" };
+const unmappedCategory = { id: "new-department-id", name: "New Department", slug: "new-department", is_active: true };
+const archivedCategory = { id: "archived-id", name: "Archived", slug: "archived", is_active: false };
 const headers = [
   "title", "description", "price", "currency", "stock_quantity", "category_slug", "product_type",
   "image_urls", "sku", "brand", "gtin", "mpn", "condition", "compare_at_price",
@@ -55,6 +57,16 @@ describe("validateSellerProductCsv", () => {
       attributes: { brand: "Tradibu Basics", gender: "Unisex", size: "M", color: "Blue", material: "Cotton" },
       imageUrls: ["https://cdn.example.com/shirt.jpg"],
     });
+  });
+
+  it("does not import products into an unmapped or archived category", () => {
+    const unmapped = validateSellerProductCsv(csvFor(row({ category_slug: "new-department", product_type: "general" })), [unmappedCategory]);
+    expect(unmapped.products).toHaveLength(0);
+    expect(unmapped.errors[0]?.errors.join(" ")).toContain("administrator-approved product schema");
+
+    const archived = validateSellerProductCsv(csvFor(row({ category_slug: "archived", product_type: "general" })), [archivedCategory]);
+    expect(archived.products).toHaveLength(0);
+    expect(archived.errors[0]?.errors.join(" ")).toContain("archived");
   });
 
   it("parses commas, escaped quotes, and line breaks inside quoted descriptions", () => {
