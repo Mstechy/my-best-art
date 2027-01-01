@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { getProductPath } from "@/lib/productUrls";
 import { getCategoryPath, normalizeCategorySlug } from "@/lib/categoryUrls";
 import { buildDepartmentSeo } from "@/lib/pageSeo";
+import { hydrateProductSeoSlugs } from "@/lib/productSeoSlugHydration";
 
 type SellerProfilePublic = Database["public"]["Views"]["seller_profiles_public"]["Row"];
 
@@ -171,7 +172,7 @@ async function requestCatalogue(request: CatalogueRequest): Promise<{ products: 
   if (!error) {
     const parsed = typeof data === "string" ? JSON.parse(data) : data;
     return {
-      products: (parsed?.products || []) as Product[],
+      products: await hydrateProductSeoSlugs((parsed?.products || []) as Product[]),
       hasMore: !!parsed?.has_more,
     };
   }
@@ -208,7 +209,7 @@ async function requestCatalogue(request: CatalogueRequest): Promise<{ products: 
     .filter(product => !request.productType || getProductType(product.variants)?.key === request.productType);
 
   return {
-    products: legacyCatalogueSort(products, request.sort),
+    products: await hydrateProductSeoSlugs(legacyCatalogueSort(products, request.sort)),
     hasMore: orderedIds.length >= request.limit,
   };
 }
@@ -1000,7 +1001,7 @@ export default function MarketplacePage() {
                     return (
                       <ProductCard
                         key={product.id}
-                        product={{ id: product.id, title: product.title, price: product.price, compareAtPrice: flashActive ? null : product.compare_at_price, stockQuantity: product.stock_quantity, brand: product.brand, meta: getProductListingMeta({ title: product.title, brand: product.brand, categorySlug: selectedCategoryRecord?.slug, condition: product.condition, variants: product.variants }), averageRating: product.average_rating, reviewCount: product.review_count, soldCount: product.sold_count, imageUrl: primaryImage?.image_url,
+                        product={{ id: product.id, seo_slug: product.seo_slug, title: product.title, price: product.price, compareAtPrice: flashActive ? null : product.compare_at_price, stockQuantity: product.stock_quantity, brand: product.brand, meta: getProductListingMeta({ title: product.title, brand: product.brand, categorySlug: selectedCategoryRecord?.slug, condition: product.condition, variants: product.variants }), averageRating: product.average_rating, reviewCount: product.review_count, soldCount: product.sold_count, imageUrl: primaryImage?.image_url,
                         imageSmallUrl: primaryImage?.card_small_url ?? null, flashDealEndAt: flashActive ? product.flash_deal_end_at : null, videoUrl: getProductVideos(product.variants)[0], badge: flashActive && product.flash_deal_end_at ? { label: t("marketplace.flash"), tone: "destructive" } : discount ? { label: `-${discount}%`, tone: "destructive" } : product.stock_quantity <= 5 && product.stock_quantity > 0 ? { label: t("marketplace.labelHot"), tone: "seller" } : (Date.now() - new Date(product.created_at).getTime()) < 1000 * 60 * 60 * 24 * 14 ? { label: t("marketplace.labelNew"), tone: "brand" } : null }}
                         formatPrice={formatPrice}
                         density="marketplace"

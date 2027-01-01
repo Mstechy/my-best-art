@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSupabaseQuery, supabaseKeys } from "./useSupabaseQuery";
 import { fetchHeroCollections } from "@/lib/collectionResolver";
 import type { EnhancedCollection } from "@/lib/collectionResolver";
+import { hydrateProductSeoSlugs } from "@/lib/productSeoSlugHydration";
 import {
   HERO_COLLECTIONS_CHANGED_EVENT,
   HERO_COLLECTIONS_CHANGED_STORAGE_KEY,
@@ -235,7 +236,16 @@ export function useHomepageSnapshot() {
     async () => {
       const { data, error } = await (supabase as any).rpc("homepage_snapshot", { p_limit: 24 });
       if (error) throw error;
-      return (data ?? {}) as Record<string, any[]>;
+      const snapshot = (data ?? {}) as Record<string, any[]>;
+      const allProducts = Object.values(snapshot).flat().filter((item) => item?.id) as Product[];
+      const hydrated = await hydrateProductSeoSlugs(allProducts);
+      const byId = new Map(hydrated.map((product) => [product.id, product]));
+      return Object.fromEntries(
+        Object.entries(snapshot).map(([section, items]) => [
+          section,
+          items.map((item) => byId.get(item?.id) ?? item),
+        ]),
+      ) as Record<string, any[]>;
     },
     { staleTime: 3 * 60 * 1000 },
   );

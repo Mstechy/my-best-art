@@ -29,6 +29,7 @@ const RAIL_FEED_SIZE = HOME_PREVIEW_LIMIT;
 
 type FeedCard = {
   id: string;
+  seoSlug: string | null;
   title: string;
   price: number;
   compareAtPrice: number | null;
@@ -61,6 +62,7 @@ function fromFeedItem(product: FeedItem): FeedCard {
   const image = product.product_images.find(item => item.is_primary) ?? product.product_images[0];
   return {
     id: product.id,
+    seoSlug: product.seo_slug ?? null,
     title: product.title,
     price: product.price,
     compareAtPrice: product.compare_at_price,
@@ -139,6 +141,7 @@ export default function LandingPage() {
         <ProductCard
           product={{
             id: card.id,
+            seo_slug: card.seoSlug,
             title: card.title,
             price: card.price,
             compareAtPrice: card.compareAtPrice,
