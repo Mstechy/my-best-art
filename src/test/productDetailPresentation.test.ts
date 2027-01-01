@@ -15,6 +15,7 @@ describe("product detail presentation", () => {
     expect(getProductSurface("electronics", "mobile-phones")).toBe("phone");
     expect(getProductSurface("electronics", "laptops")).toBe("laptop");
     expect(getProductSurface("electronics", "smart-watches")).toBe("smart-watch");
+    expect(getProductSurface("electronics", "apple-watch")).toBe("smart-watch");
   });
 
   it("does not give watches or laptops phone-only facts", () => {

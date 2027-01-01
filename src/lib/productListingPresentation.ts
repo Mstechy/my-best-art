@@ -15,7 +15,7 @@ export type ProductListingPresentationInput = {
 
 const PHONE_PRODUCT_TYPES = new Set(["mobile-phones", "phones"]);
 const PHONE_CATEGORIES = new Set(["electronics", "phones-accessories", "phones-and-accessories"]);
-const WATCH_PRODUCT_TYPES = new Set(["watches", "smart-watches"]);
+const WATCH_PRODUCT_TYPES = new Set(["watches", "smart-watches", "apple-watch"]);
 const WATCH_CATEGORIES = new Set(["watches", "smart-watches"]);
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

@@ -62,7 +62,7 @@ export function getProductSurface(
   const productType = normalize(productTypeKey);
   if (productType === "mobile-phones" || productType === "phones") return "phone";
   if (productType === "laptops") return "laptop";
-  if (productType === "smart-watches") return "smart-watch";
+  if (productType === "smart-watches" || productType === "apple-watch") return "smart-watch";
   if (productType === "watches") return "watch";
 
   const category = normalize(categorySlug);
@@ -83,7 +83,7 @@ export function getProductDetailFactKeys(surface: ProductSurface): readonly stri
     case "watch":
       return ["brand", "gender", "movement", "caseMaterial", "strapMaterial", "waterResistance", "color", "condition"];
     case "smart-watch":
-      return ["brand", "model", "caseSize", "connectivity", "battery", "condition"];
+      return ["brand", "model", "generation", "caseSize", "caseMaterial", "connectivity", "batteryLifeNormal", "condition"];
     default:
       return ["brand", "model", "material", "color", "condition"];
   }
