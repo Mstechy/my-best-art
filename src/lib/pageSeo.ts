@@ -283,21 +283,30 @@ export function buildLegalPageDescription(fallbackTitle: string, body: string | 
  */
 export function buildDepartmentSeo(input: { slug: string; name: string }): PageSeoInput {
   const url = getCategoryPath(input.slug);
+  const absoluteUrl = resolveSiteUrl(url);
   return {
     url,
     title: input.name,
     description: buildCategoryDescription(input.name),
     structuredData: {
-      "@type": "CollectionPage",
-      url: resolveSiteUrl(url),
-      breadcrumb: {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: resolveSiteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Categories", item: resolveSiteUrl("/marketplace") },
-          { "@type": "ListItem", position: 3, name: input.name },
-        ],
-      },
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${absoluteUrl}#collection`,
+          url: absoluteUrl,
+          breadcrumb: { "@id": `${absoluteUrl}#breadcrumb` },
+        },
+        {
+          "@id": `${absoluteUrl}#breadcrumb`,
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: resolveSiteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Categories", item: resolveSiteUrl("/marketplace") },
+            { "@type": "ListItem", position: 3, name: input.name, item: absoluteUrl },
+          ],
+        },
+      ],
     },
   };
 }

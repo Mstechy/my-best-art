@@ -212,9 +212,9 @@ export function buildProductJsonLd(input: ProductSeoInput): Record<string, unkno
   const reviewCount =
     typeof input.reviewCount === "number" && Number.isFinite(input.reviewCount) ? input.reviewCount : 0;
 
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
+  const product: Record<string, unknown> = {
     "@type": "Product",
+    "@id": `${input.url}#product`,
     name,
     description,
     sku: input.id,
@@ -231,34 +231,36 @@ export function buildProductJsonLd(input: ProductSeoInput): Record<string, unkno
     },
   };
 
-  if (input.image) schema.image = [resolveSiteUrl(input.image)];
-  if (brand) schema.brand = { "@type": "Brand", name: brand };
-  if (gtin) schema.gtin = gtin;
-  if (mpn) schema.mpn = mpn;
-  // Breadcrumb rich results (Google's BreadcrumbList). The product page
-  // deliberately renders no visible breadcrumb trail (see
-  // docs/PRD_MARKETHUB_PRODUCT_PAGE_AND_SELLER_UPLOAD.md - the header search-only
-  // layout is intentional), so this structured node is the channel that tells
-  // search engines where the page sits. Every competitor product page in the
-  // audit carried breadcrumb data; this closes that gap without touching the UI.
-  // Shared with the prerenderer through this builder, so the static HTML and the
-  // post-JS render publish the same node.
-  schema.breadcrumb = {
+  if (input.image) product.image = [resolveSiteUrl(input.image)];
+  if (brand) product.brand = { "@type": "Brand", name: brand };
+  if (gtin) product.gtin = gtin;
+  if (mpn) product.mpn = mpn;
+  // Breadcrumb rich results are a separate schema item. `Product` does not
+  // define a breadcrumb property; nesting one inside Product makes the payload
+  // look plausible but is not the documented Google representation. The
+  // product page deliberately renders no visible breadcrumb trail (see
+  // docs/PRD_MARKETHUB_PRODUCT_PAGE_AND_SELLER_UPLOAD.md), so this graph node
+  // is the machine-readable path without inventing visible UI.
+  const breadcrumb = {
+    "@id": `${input.url}#breadcrumb`,
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: resolveSiteUrl("/") },
-      { "@type": "ListItem", position: 2, name },
+      { "@type": "ListItem", position: 2, name, item: input.url },
     ],
   };
   if (rating > 0 && reviewCount > 0) {
-    schema.aggregateRating = {
+    product.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: rating.toFixed(1),
       reviewCount,
     };
   }
 
-  return schema;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [product, breadcrumb],
+  };
 }
 
 /**

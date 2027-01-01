@@ -164,24 +164,34 @@ export function useSEO({
       document.getElementById(id)?.remove();
     }
 
-    const schemaData: Record<string, unknown> = {
-      "@context": "https://schema.org",
-      "@type": type === "organization" ? "Organization" : "WebSite",
-      name: title || SITE_NAME,
-      description,
-      ...(type === "product" && image ? { image: absoluteImage } : {}),
-      ...(type === "organization" ? {
-        url: absoluteUrl,
-        logo: absoluteImage,
-        sameAs: [
-          "https://twitter.com/tradibu",
-          "https://linkedin.com/company/tradibu",
-        ],
-      } : {}),
-      ...(publishedTime ? { datePublished: publishedTime } : {}),
-      ...(modifiedTime ? { dateModified: modifiedTime } : {}),
-      ...structuredData,
-    };
+    // A graph is already a complete JSON-LD document. Do not add the generic
+    // WebSite/Product fields beside it: that would leave a Product page with a
+    // top-level `@type` and a second, unrelated `@graph`, which is harder for
+    // validators and crawlers to interpret. Non-graph callers keep the legacy
+    // single-node behavior.
+    const schemaData: Record<string, unknown> = structuredData?.["@graph"]
+      ? {
+        "@context": structuredData["@context"] || "https://schema.org",
+        ...structuredData,
+      }
+      : {
+        "@context": "https://schema.org",
+        "@type": type === "organization" ? "Organization" : "WebSite",
+        name: title || SITE_NAME,
+        description,
+        ...(type === "product" && image ? { image: absoluteImage } : {}),
+        ...(type === "organization" ? {
+          url: absoluteUrl,
+          logo: absoluteImage,
+          sameAs: [
+            "https://twitter.com/tradibu",
+            "https://linkedin.com/company/tradibu",
+          ],
+        } : {}),
+        ...(publishedTime ? { datePublished: publishedTime } : {}),
+        ...(modifiedTime ? { dateModified: modifiedTime } : {}),
+        ...structuredData,
+      };
 
     const script = document.createElement("script");
     script.id = PAGE_STRUCTURED_DATA_ID;

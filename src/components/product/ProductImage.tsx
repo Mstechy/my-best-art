@@ -106,7 +106,7 @@ export default function ProductImage({
         wrapperClassName="h-full w-full"
         imageStyle={style}
         className={cn(
-          "select-none transition-transform duration-300",
+          "select-none",
           fit === "contain" ? "object-contain" : "object-cover",
           className,
         )}
@@ -127,7 +127,7 @@ export default function ProductImage({
       onError={handleError}
       style={style}
       className={cn(
-        "h-full w-full select-none transition-transform duration-300",
+        "h-full w-full select-none",
         fit === "contain" ? "object-contain" : "object-cover",
         className,
       )}

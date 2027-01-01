@@ -116,7 +116,7 @@ export function useHomepageCategories() {
           missingShortcutIds.map(async (categoryId) => {
             const { data: products } = await supabase
               .from("products")
-              .select("category_id, product_images(image_url, is_primary, sort_order)")
+              .select("category_id, product_images(image_url, card_small_url, is_primary, sort_order)")
               .eq("category_id", categoryId)
               .eq("status", "active")
               .eq("is_approved", true)
@@ -131,9 +131,10 @@ export function useHomepageCategories() {
             const image = product?.product_images
               ?.slice()
               .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary) || Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
-              .find((item: any) => typeof item?.image_url === "string" && item.image_url.trim())?.image_url;
-            if (product?.category_id && image) {
-              imageByCategory[product.category_id] = image;
+              .find((item: any) => typeof item?.image_url === "string" && item.image_url.trim());
+            const imageUrl = image?.card_small_url || image?.image_url;
+            if (product?.category_id && imageUrl) {
+              imageByCategory[product.category_id] = imageUrl;
               break;
             }
           }
@@ -195,7 +196,7 @@ export function useMarketplaceCategories() {
           missingImageIds.map(async (categoryId) => {
             const { data: products } = await supabase
               .from("products")
-              .select("category_id, product_images(image_url, is_primary, sort_order)")
+              .select("category_id, product_images(image_url, card_small_url, is_primary, sort_order)")
               .eq("category_id", categoryId)
               .eq("status", "active")
               .eq("is_approved", true)
@@ -210,9 +211,10 @@ export function useMarketplaceCategories() {
             const image = product?.product_images
               ?.slice()
               .sort((a: any, b: any) => Number(b.is_primary) - Number(a.is_primary) || Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
-              .find((item: any) => typeof item?.image_url === "string" && item.image_url.trim())?.image_url;
-            if (product?.category_id && image) {
-              imageByCategory[product.category_id] = image;
+              .find((item: any) => typeof item?.image_url === "string" && item.image_url.trim());
+            const imageUrl = image?.card_small_url || image?.image_url;
+            if (product?.category_id && imageUrl) {
+              imageByCategory[product.category_id] = imageUrl;
               break;
             }
           }

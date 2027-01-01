@@ -52,7 +52,11 @@ const jsonLdNodes = (): Element[] => [...document.querySelectorAll("script[type=
 
 const parse = (node: Element): Record<string, unknown> => JSON.parse(node.textContent || "{}");
 
-const productNodes = (): Element[] => jsonLdNodes().filter((node) => parse(node)["@type"] === "Product");
+const productNodes = (): Element[] => jsonLdNodes().filter((node) => {
+  const schema = parse(node);
+  return schema["@type"] === "Product" ||
+    (Array.isArray(schema["@graph"]) && schema["@graph"].some((item) => item?.["@type"] === "Product"));
+});
 
 function ProductRoute() {
   useProductSEO({

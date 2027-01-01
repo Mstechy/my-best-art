@@ -79,19 +79,18 @@ function fromFeedItem(product: FeedItem): FeedCard {
 }
 
 export default function LandingPage() {
-  const { categories, counts, categoryImages, heroSlides, heroLoading, heroReady, heroError, feeds, loading, snapshotError, retrySnapshot, snapshotFetching } = useHomepageSnapshotData();
+  const { categories, counts, categoryImages, heroSlides, heroLoading, heroError, feeds, loading, snapshotError, retrySnapshot, snapshotFetching } = useHomepageSnapshotData();
   const { t } = useTranslation();
   const { formatPrice } = useCurrency();
 
-  // The HTML launch shell is an out-of-flow first-paint layer. Keep it visible
-  // until the hero request settles, then reveal the real interactive tree
-  // without removing the shell's nodes from the document (which would register
-  // a large layout shift in Chrome's CLS observer). This also prevents the
-  // default bundled hero from flashing before the CMS hero is ready.
+  // The HTML launch shell is an out-of-flow first-paint layer. Reveal the
+  // interactive tree as soon as this route commits: HeroSlider starts with the
+  // same bundled launch artwork and patches the CMS campaign in place later.
+  // Waiting for the hero request here made a fast image spend its LCP budget
+  // waiting on an unrelated data request.
   useEffect(() => {
-    if (!heroReady) return;
     document.documentElement.classList.add("app-ready");
-  }, [heroReady]);
+  }, []);
 
   // Copy lives in HOME_PAGE_SEO so index.html's static <head> and this render
   // cannot describe `/` differently. src/test/pageSeoHead.test.ts fails if the
@@ -311,9 +310,9 @@ export default function LandingPage() {
                 to={getCategoryPath(category.slug)}
                 className="group flex w-[132px] shrink-0 flex-col items-center gap-2 text-center sm:w-auto sm:shrink"
               >
-                <span className="relative block h-24 w-24 rounded-full border border-[#D8D4C8] bg-[#F3EEE9] p-1 shadow-[0_1px_2px_rgba(20,20,15,0.04)] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:shadow-[0_12px_32px_rgba(20,20,15,0.14)] dark:border-[#4A473D] dark:bg-[#28282B]">
+                <span className="relative block h-24 w-24 rounded-full border border-[#D8D4C8] bg-[#F3EEE9] p-1 shadow-[0_1px_2px_rgba(20,20,15,0.04)] transition-transform duration-300 group-hover:-translate-y-1 dark:border-[#4A473D] dark:bg-[#28282B]">
                   <span className="block h-full w-full overflow-hidden rounded-full">
-                    {categoryImages[category.id] ? <img src={categoryImages[category.id]} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" /> : <Package className="m-auto h-full w-8 text-[#B49A75]" />}
+                    {categoryImages[category.id] ? <img src={categoryImages[category.id]} alt="" width="96" height="96" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" /> : <Package className="m-auto h-full w-8 text-[#B49A75]" />}
                   </span>
                   <span className="absolute -right-1 top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-[#FAFAFA] bg-[#ff7a1a] text-[9px] font-black text-[#171713] dark:border-[#121212]">0{index + 1}</span>
                 </span>
@@ -322,7 +321,7 @@ export default function LandingPage() {
               </Link>
             ))}
             <Link to="/marketplace" className="group flex w-[132px] shrink-0 flex-col items-center gap-2 text-center sm:w-auto sm:shrink">
-              <span className="grid h-24 w-24 place-items-center rounded-full border border-dashed border-[#BDB6A8] bg-[#F1EDE4] text-[#14140f] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#ff7a1a] group-hover:bg-[#fff1e6] dark:border-[#4A473D] dark:bg-[#24231F] dark:text-[#FAF5F2]">
+              <span className="grid h-24 w-24 place-items-center rounded-full border border-dashed border-[#BDB6A8] bg-[#F1EDE4] text-[#14140f] transition-transform duration-300 group-hover:-translate-y-1 dark:border-[#4A473D] dark:bg-[#24231F] dark:text-[#FAF5F2]">
                 <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
               <span className="line-clamp-1 text-xs font-extrabold tracking-tight">{t("home.allCategories")}</span>

@@ -21,7 +21,7 @@ interface RecItem {
   seller_id: string;
   stock_quantity: number;
   categories: { name: string } | null;
-  product_images: { image_url: string; is_primary: boolean }[];
+  product_images: { image_url: string; card_small_url?: string | null; is_primary: boolean }[];
 }
 
 // Keep product detail pages focused. The marketplace owns deep pagination;
@@ -39,7 +39,10 @@ export default function RecommendedProducts({ productId, categoryId, categorySlu
     async () => {
       let q = supabase
       .from("products")
-      .select("id, seo_slug, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name), product_images(image_url, is_primary)")
+        // The rail needs listing facts and one thumbnail, not every gallery
+        // image. Fetching the nested gallery here multiplied the response size
+        // for listings with several photos and never improved the card.
+        .select("id, seo_slug, title, price, compare_at_price, average_rating, review_count, seller_id, stock_quantity, categories(name)")
       .eq("status", "active")
       .eq("is_approved", true)
       .neq("id", productId)
@@ -48,7 +51,37 @@ export default function RecommendedProducts({ productId, categoryId, categorySlu
       if (categoryId) q = q.eq("category_id", categoryId);
       const { data, error } = await q;
       if (error) throw error;
-      return (data as unknown as RecItem[]) || [];
+
+      const rows = (data as unknown as Omit<RecItem, "product_images">[]) || [];
+      const productIds = rows.map((item) => item.id).filter(Boolean);
+      const imageByProduct = new Map<string, RecItem["product_images"][number]>();
+      if (productIds.length > 0) {
+        const { data: primaryImages, error: imageError } = await (supabase.from("product_images") as any)
+          .select("product_id, image_url, card_small_url, is_primary")
+          .in("product_id", productIds)
+          .eq("is_primary", true);
+        if (imageError) throw imageError;
+        for (const image of (primaryImages ?? []) as Array<{ product_id: string; image_url: string; card_small_url?: string | null; is_primary: boolean }>) {
+          if (image.product_id && image.image_url && !imageByProduct.has(image.product_id)) {
+            imageByProduct.set(image.product_id, {
+              image_url: image.image_url,
+              card_small_url: image.card_small_url ?? null,
+              is_primary: image.is_primary,
+            });
+          }
+        }
+      }
+
+      // A malformed or duplicated join row must not make the recommendation
+      // rail show the same product twice. Keep the first database order, which
+      // is already newest-first, and leave the current product excluded above.
+      const unique = new Map<string, RecItem>();
+      for (const item of rows) {
+        if (item?.id && !unique.has(item.id)) {
+          unique.set(item.id, { ...item, product_images: imageByProduct.has(item.id) ? [imageByProduct.get(item.id)!] : [] });
+        }
+      }
+      return Array.from(unique.values());
     },
     { enabled: nearViewport, staleTime: 5 * 60 * 1000, retry: 1 },
   );
@@ -91,11 +124,11 @@ export default function RecommendedProducts({ productId, categoryId, categorySlu
         {items.map(p => {
           const img = p.product_images?.find(i => i.is_primary) || p.product_images?.[0];
           return (
-            <div key={p.id} className="group relative min-w-[164px] max-w-[164px] snap-start overflow-hidden rounded-xl border border-[#E8E8E8] bg-white transition-shadow hover:shadow-md dark:border-[#222222] dark:bg-[#1A1A1A] sm:min-w-[192px] sm:max-w-[192px]">
+            <div key={p.id} className="group relative min-w-[164px] max-w-[164px] snap-start overflow-hidden rounded-xl border border-[#E8E8E8] bg-white dark:border-[#222222] dark:bg-[#1A1A1A] sm:min-w-[192px] sm:max-w-[192px]">
               <Link to={getProductPath(p)} className="block">
                 <div className="aspect-square bg-[#F2F3F5] dark:bg-[#111111] relative">
                   {img ? (
-                    <ProductImage src={img.image_url} alt={p.title} className="w-full h-full object-cover" loading="lazy" />
+                    <ProductImage src={img.card_small_url || img.image_url} alt={p.title} className="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <div className="flex h-full items-center justify-center"><Package className="h-6 w-6 text-[#C0C0B8]" /></div>
                   )}

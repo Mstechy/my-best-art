@@ -107,7 +107,9 @@ const productJsonLd = (html: string): Record<string, unknown> => {
       block.replace(/^<script[^>]*\btype="application\/ld\+json"[^>]*>/, "").replace(/<\/script>$/, ""),
     ),
   );
-  const product = parsed.find((node) => node["@type"] === "Product");
+  const product = parsed
+    .flatMap((node) => Array.isArray(node["@graph"]) ? node["@graph"] : [node])
+    .find((node) => (node as Record<string, unknown>)["@type"] === "Product");
   expect(product, "expected a Product JSON-LD block in the head").toBeTruthy();
   return product as Record<string, unknown>;
 };
@@ -169,9 +171,14 @@ describe("buildProductDescription", () => {
 
 describe("buildProductJsonLd", () => {
   it("emits the offer fields product rich results require", () => {
-    const schema = buildProductJsonLd(input) as Record<string, unknown>;
+    const document = buildProductJsonLd(input) as Record<string, unknown>;
+    const graph = document["@graph"] as Record<string, unknown>[];
+    const schema = graph.find((node) => node["@type"] === "Product") as Record<string, unknown>;
+    const breadcrumb = graph.find((node) => node["@type"] === "BreadcrumbList") as Record<string, unknown>;
     const offers = schema.offers as Record<string, unknown>;
 
+    expect(document["@context"]).toBe("https://schema.org");
+    expect(graph).toHaveLength(2);
     expect(schema["@type"]).toBe("Product");
     expect(schema.sku).toBe(PRODUCT_ID);
     expect(offers.price).toBe("352000.00");
@@ -188,17 +195,20 @@ describe("buildProductJsonLd", () => {
       ratingValue: "4.5",
       reviewCount: 12,
     });
-    expect(schema.breadcrumb).toEqual({
+    expect(schema.breadcrumb).toBeUndefined();
+    expect(breadcrumb).toEqual({
+      "@id": `${input.url}#breadcrumb`,
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: "https://www.tradibu.com/" },
-        { "@type": "ListItem", position: 2, name: "Apple iPhone 11 Pro 128/256, Factory Unlocked" },
+        { "@type": "ListItem", position: 2, name: "Apple iPhone 11 Pro 128/256, Factory Unlocked", item: input.url },
       ],
     });
   });
 
   it("omits rating and brand instead of emitting empty evidence", () => {
-    const schema = buildProductJsonLd({ ...input, brand: null, rating: 0, reviewCount: 0, image: null });
+    const document = buildProductJsonLd({ ...input, brand: null, rating: 0, reviewCount: 0, image: null });
+    const schema = (document["@graph"] as Record<string, unknown>[]).find((node) => node["@type"] === "Product") as Record<string, unknown>;
     expect(schema.aggregateRating).toBeUndefined();
     expect(schema.brand).toBeUndefined();
     expect(schema.image).toBeUndefined();
@@ -206,7 +216,8 @@ describe("buildProductJsonLd", () => {
   });
 
   it("resolves a relative image against the canonical origin", () => {
-    const schema = buildProductJsonLd({ ...input, image: "/placeholder.svg" });
+    const document = buildProductJsonLd({ ...input, image: "/placeholder.svg" });
+    const schema = (document["@graph"] as Record<string, unknown>[]).find((node) => node["@type"] === "Product") as Record<string, unknown>;
     expect(schema.image).toEqual(["https://www.tradibu.com/placeholder.svg"]);
   });
 

@@ -74,10 +74,19 @@ export default defineConfig({
         // uses it, and dashboard-only icons stay in their lazy routes.
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
-          if (id.includes("@supabase")) return "supabase";
-          if (id.includes("@tanstack/react-query")) return "react-query";
-          if (id.includes("react-router")) return "router";
-          if (id.includes("node_modules\\react") || id.includes("node_modules/react")) return "react";
+          const normalizedId = id.replace(/\\/g, "/");
+          if (normalizedId.includes("/node_modules/@supabase/")) return "supabase";
+          if (normalizedId.includes("/node_modules/@tanstack/react-query/")) return "react-query";
+          if (normalizedId.includes("/node_modules/react-router")) return "router";
+          // Match the three runtime packages only. A broad `node_modules/react`
+          // substring also catches react-day-picker, react-markdown,
+          // react-resizable-panels and other route-only dependencies, making
+          // them entry-reachable on the homepage.
+          if (
+            normalizedId.includes("/node_modules/react/") ||
+            normalizedId.includes("/node_modules/react-dom/") ||
+            normalizedId.includes("/node_modules/scheduler/")
+          ) return "react";
         },
       },
     },

@@ -35,8 +35,8 @@ const variantStyles: Record<AnimationVariant, { hidden: string; visible: string 
     visible: "opacity-100 scale-100",
   },
   "blur-in": {
-    hidden: "opacity-0 blur-sm",
-    visible: "opacity-100 blur-0",
+    hidden: "opacity-0 translate-y-2",
+    visible: "opacity-100 translate-y-0",
   },
 };
 
@@ -85,7 +85,7 @@ export default function AnimatedSection({
     <div
       ref={ref}
       className={cn(
-        motionDisabled ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0" : "transition-all will-change-transform",
+        motionDisabled ? "opacity-100 translate-x-0 translate-y-0 scale-100" : "transition-[opacity,transform] will-change-transform",
         motionDisabled ? undefined : (isVisible ? styles.visible : styles.hidden),
         className
       )}

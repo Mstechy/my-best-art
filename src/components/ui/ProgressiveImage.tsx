@@ -108,12 +108,6 @@ const ProgressiveImage = memo(function ProgressiveImage({
     else handleError();
   }, [error, handleError, handleLoad, inView, loaded, src]);
 
-  const shimmerStyle: React.CSSProperties = !loaded && !error
-    ? {
-        background: `linear-gradient(90deg, ${placeholderColor} 25%, #E8E8E8 50%, ${placeholderColor} 75%)`,
-        backgroundSize: "200% 100%",
-      }
-    : {};
   const imageFitClass = fit === "contain" ? "object-contain" : "object-cover";
 
   return (
@@ -144,6 +138,17 @@ const ProgressiveImage = memo(function ProgressiveImage({
         />
       )}
 
+      {!loaded && !error && (inView || loading === "eager") && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 progressive-image-shimmer"
+          style={{
+            background: `linear-gradient(90deg, ${placeholderColor} 25%, #E8E8E8 50%, ${placeholderColor} 75%)`,
+            transform: "translate3d(-50%, 0, 0)",
+          }}
+        />
+      )}
+
       {(inView || loading === "eager") && (
         <img
           ref={imgRef}
@@ -151,7 +156,7 @@ const ProgressiveImage = memo(function ProgressiveImage({
           srcSet={srcSet}
           sizes={sizes}
           alt={alt}
-          className={`absolute inset-0 w-full h-full ${imageFitClass} progressive-image-shimmer transition-opacity duration-500 ${
+          className={`absolute inset-0 w-full h-full ${imageFitClass} transition-opacity duration-500 ${
             loaded ? "opacity-100" : "opacity-0"
           } ${className}`}
           width={width}
@@ -161,7 +166,7 @@ const ProgressiveImage = memo(function ProgressiveImage({
           decoding={decoding}
           onLoad={handleLoad}
           onError={handleError}
-          style={!error ? { ...shimmerStyle, ...imageStyle } : imageStyle}
+          style={imageStyle}
         />
       )}
 

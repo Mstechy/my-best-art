@@ -6,12 +6,14 @@
    every product image from injecting a <style> element and leaking animation
    source text into the page's accessible/agent-readable DOM. */
 @keyframes progressive-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .progressive-image-shimmer {
+  width: 200%;
   animation: progressive-shimmer 1.5s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes catalogue-progress {
@@ -118,7 +120,9 @@
     --brand: #ff7a1a;
     --brand-dark: #c2410c;
     --brand-tint: #fff1e6;
-    --deal: #e0281b;
+    /* WCAG AA on the paper/card surfaces. #e0281b was borderline and failed
+       axe on the real NGN price text in the homepage catalogue. */
+    --deal: #b42318;
     --deal-tint: #fdecea;
     --ok: #1a7a4c;
     --ok-tint: #e9f7ef;

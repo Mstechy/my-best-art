@@ -95,7 +95,7 @@ function HeroCopy({
   ctaLabel: string;
   variant?: "overlay" | "editorial";
 }) {
-  const ctaClassName = `mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-all hover:shadow-lg sm:mt-5 sm:px-6 sm:py-3 sm:text-sm ${variant === "editorial" ? "hover:bg-[#ff7a1a]" : "hover:bg-[#F6C75D]"}`;
+  const ctaClassName = `mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-colors sm:mt-5 sm:px-6 sm:py-3 sm:text-sm ${variant === "editorial" ? "hover:bg-[#ff7a1a]" : "hover:bg-[#F6C75D]"}`;
   return (
     <div className={`absolute inset-0 flex items-center overflow-hidden ${variant === "editorial" ? "md:inset-y-0 md:left-0 md:right-auto md:w-[42%] md:bg-[#171713]" : ""}`}>
       <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-8 md:px-10">
@@ -383,14 +383,14 @@ const HeroSlider = memo(function HeroSlider({
         <>
           <button
             onClick={prev}
-            className="absolute left-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-all hover:bg-white/40"
+            className="absolute left-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-white/40"
             aria-label="Previous slide"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={next}
-            className="absolute right-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-all hover:bg-white/40"
+            className="absolute right-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-colors hover:bg-white/40"
             aria-label="Next slide"
           >
             <ChevronRight className="h-5 w-5" />
@@ -406,8 +406,8 @@ const HeroSlider = memo(function HeroSlider({
               key={s.id}
               onClick={() => goTo(index)}
               aria-current={index === activeIndex ? "true" : undefined}
-              className={`h-2 rounded-full transition-all ${
-                index === activeIndex ? "w-8 bg-white" : "w-2 bg-white/40 hover:bg-white/60"
+              className={`h-2 w-8 rounded-full transition-[transform,opacity,background-color] ${
+                index === activeIndex ? "scale-x-100 bg-white" : "scale-x-[.25] bg-white/40 hover:bg-white/60"
               }`}
               aria-label={`Go to slide ${index + 1}`}
             />

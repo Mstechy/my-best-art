@@ -211,7 +211,11 @@ export function stripJsonLdByType(html: string, type: string): string {
     (block: string, body: string) => {
       try {
         const parsed = JSON.parse(body) as Record<string, unknown>;
-        return parsed && parsed["@type"] === type ? "" : block;
+        const graph = Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [];
+        const containsType = graph.some(
+          (node) => Boolean(node && typeof node === "object" && (node as Record<string, unknown>)["@type"] === type),
+        );
+        return parsed && (parsed["@type"] === type || containsType) ? "" : block;
       } catch {
         // Unparseable JSON is not ours to delete; leave it exactly as found.
         return block;
