@@ -4,8 +4,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import GoogleCustomerReviews from '@/components/GoogleCustomerReviews';
+import GoogleCustomerReviewsBadge from '@/components/GoogleCustomerReviewsBadge';
 
-const mockPayment = vi.hoisted(() => ({ status: 'paid', orderFetched: vi.fn() }));
+const mockPayment = vi.hoisted(() => ({
+  status: 'paid',
+  country: '  nG  ',
+  deliveryTo: '2026-10-12T00:00:00.000Z',
+  orderFetched: vi.fn(),
+}));
 
 // Mock the Supabase client at the module level so the component under test
 // sees our fixture data (the real client speaks to the database).
@@ -24,8 +30,9 @@ vi.mock('@/integrations/supabase/client', () => {
               return Promise.resolve({
                 data: {
                   id: 'abc-123',
-                  shipping_address: { country: '  nG  ' },
+                  shipping_address: { country: mockPayment.country },
                   estimated_delivery: '2026-10-10T00:00:00.000Z',
+                  estimated_delivery_to: mockPayment.deliveryTo,
                   payment_status: mockPayment.status,
                 },
               });
@@ -53,11 +60,15 @@ function installGapi() {
 describe('GoogleCustomerReviews', () => {
   afterEach(() => {
     mockPayment.status = 'paid';
+    mockPayment.country = '  nG  ';
+    mockPayment.deliveryTo = '2026-10-12T00:00:00.000Z';
     document.head
       .querySelectorAll('script[src*="platform.js"]')
       .forEach((s) => s.remove());
+    document.getElementById('google-customer-reviews-store-widget')?.remove();
     delete (window as unknown as { renderOptIn?: () => void }).renderOptIn;
     delete (window as unknown as { gapi: unknown }).gapi;
+    delete (window as unknown as { merchantwidget: unknown }).merchantwidget;
     vi.clearAllMocks();
   });
 
@@ -92,11 +103,12 @@ describe('GoogleCustomerReviews', () => {
 
     expect(loadSpy).toHaveBeenCalledWith('surveyoptin', expect.any(Function));
     expect(renderSpy).toHaveBeenCalledWith({
-      merchant_id: '5859123831',
+      merchant_id: 5859123831,
       order_id: 'abc-123',
       email: 'buyer@tradibu.com',
       delivery_country: 'NG',
-      estimated_delivery_date: '2026-10-10',
+      estimated_delivery_date: '2026-10-12',
+      opt_in_style: 'BOTTOM_TRAY',
     });
 
     // Once ready the component keeps only its (visually empty) container so
@@ -138,5 +150,46 @@ describe('GoogleCustomerReviews', () => {
     await waitFor(() => expect(mockPayment.orderFetched).toHaveBeenCalled());
     expect(document.head.querySelector('script[src*="platform.js"]')).toBeNull();
     expect(renderSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not inject the opt-in when a required delivery value is invalid', async () => {
+    mockPayment.country = 'Not a country code';
+    mockPayment.deliveryTo = '2027-02-30';
+
+    render(
+      <MemoryRouter initialEntries={['/order-success/abc-123']}>
+        <Routes>
+          <Route path="/order-success/:id" element={<GoogleCustomerReviews />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(mockPayment.orderFetched).toHaveBeenCalled());
+    expect(document.head.querySelector('script[src*="platform.js"]')).toBeNull();
+  });
+
+  it('loads the optional Store Widget once with the configured merchant and region', async () => {
+    const start = vi.fn();
+    (window as unknown as { merchantwidget: unknown }).merchantwidget = { start };
+
+    render(<GoogleCustomerReviewsBadge />);
+
+    const script = await waitFor(() => {
+      const element = document.getElementById('google-customer-reviews-store-widget');
+      expect(element).not.toBeNull();
+      return element as HTMLScriptElement;
+    });
+
+    script.dispatchEvent(new Event('load'));
+
+    expect(start).toHaveBeenCalledWith({
+      merchant_id: 5859123831,
+      position: 'RIGHT_BOTTOM',
+      region: 'NG',
+      sideMargin: 20,
+      bottomMargin: 80,
+      mobileSideMargin: 12,
+      mobileBottomMargin: 88,
+    });
   });
 });

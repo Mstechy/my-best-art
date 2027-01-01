@@ -15,6 +15,7 @@ import { useSearchParams } from "react-router-dom";
 import { trackVerifiedPurchase } from "@/lib/marketingAnalytics";
 import { ANALYTICS_CONSENT_CHANGED } from "@/lib/analyticsConsent";
 import { resolvePaymentReturnState, type PaymentReturnState } from "@/lib/paymentReturnState";
+import GoogleCustomerReviews from "@/components/GoogleCustomerReviews";
 
 interface OrderItem {
   id: string;
@@ -421,6 +422,10 @@ export default function BuyerOrders() {
             )}
           </div>
         </div>
+      )}
+
+      {paymentReference && paymentReturnState === "paid" && orders[0] && (
+        <GoogleCustomerReviews orderId={orders[0].id} transactionId={paymentReference} />
       )}
 
       <AnimatedSection variant="fade-up" delay={50}>

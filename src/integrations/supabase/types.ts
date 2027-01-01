@@ -728,6 +728,8 @@ export type Database = {
           currency: string
           delivered_at: string | null
           estimated_delivery: string | null
+          estimated_delivery_from: string | null
+          estimated_delivery_to: string | null
           id: string
           paid_at: string | null
           payment_reference: string | null
@@ -753,6 +755,8 @@ export type Database = {
           currency?: string
           delivered_at?: string | null
           estimated_delivery?: string | null
+          estimated_delivery_from?: string | null
+          estimated_delivery_to?: string | null
           id?: string
           paid_at?: string | null
           payment_reference?: string | null
@@ -778,6 +782,8 @@ export type Database = {
           currency?: string
           delivered_at?: string | null
           estimated_delivery?: string | null
+          estimated_delivery_from?: string | null
+          estimated_delivery_to?: string | null
           id?: string
           paid_at?: string | null
           payment_reference?: string | null
