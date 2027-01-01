@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeProducts, filterProductsByCategory, getCategoryTreeIds, isMarketplaceSort, MARKETPLACE_SORTS } from "@/lib/marketplaceContracts";
+import { dedupeProducts, filterProductsByCategory, getCategoryTreeIds, isMarketplaceSort, MARKETPLACE_SORTS, shouldShowInitialCatalogueSkeleton } from "@/lib/marketplaceContracts";
 
 describe("marketplace contracts", () => {
   it("accepts every server-supported sort and rejects unknown values", () => {
@@ -41,5 +41,34 @@ describe("marketplace contracts", () => {
 
     expect([...categoryIds!]).toEqual(["electronics", "phones", "mobile-phones"]);
     expect(filterProductsByCategory(products, "electronics", categoryIds)).toEqual(products.slice(0, 2));
+  });
+
+  it("keeps unresolved catalogue results on the sized skeleton", () => {
+    expect(shouldShowInitialCatalogueSkeleton({
+      loading: false,
+      hasData: false,
+      resultCount: 0,
+      existingCount: 0,
+      hasError: false,
+      categoryRouteNotFound: false,
+    })).toBe(true);
+
+    expect(shouldShowInitialCatalogueSkeleton({
+      loading: false,
+      hasData: true,
+      resultCount: 0,
+      existingCount: 0,
+      hasError: false,
+      categoryRouteNotFound: false,
+    })).toBe(false);
+
+    expect(shouldShowInitialCatalogueSkeleton({
+      loading: false,
+      hasData: true,
+      resultCount: 20,
+      existingCount: 0,
+      hasError: false,
+      categoryRouteNotFound: false,
+    })).toBe(true);
   });
 });

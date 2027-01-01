@@ -64,3 +64,22 @@ export function dedupeProducts<T extends { id: string }>(products: T[], existing
     return true;
   });
 }
+
+/**
+ * Keep the first catalogue paint stable while a route-specific request settles.
+ * A completed empty response must still reach the intentional empty state, while
+ * an unresolved response needs the sized skeleton so it cannot briefly look empty
+ * and then push the page down when products arrive.
+ */
+export function shouldShowInitialCatalogueSkeleton(input: {
+  loading: boolean;
+  hasData: boolean;
+  resultCount: number;
+  existingCount: number;
+  hasError: boolean;
+  categoryRouteNotFound: boolean;
+}): boolean {
+  if (input.hasError || input.categoryRouteNotFound || input.existingCount > 0) return false;
+  if (input.loading || !input.hasData) return true;
+  return input.resultCount > 0;
+}

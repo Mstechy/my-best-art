@@ -30,7 +30,7 @@ import { countActive, defaultFilters, type MarketplaceFiltersState } from "@/com
 import { ProductCard } from "@/components/product/ProductCard";
 import { trackProductDiscovery } from "@/lib/productDiscovery";
 import { trackGA4Event } from "@/lib/marketingAnalytics";
-import { dedupeProducts, filterProductsByCategory, getCategoryTreeIds, isMarketplaceSort } from "@/lib/marketplaceContracts";
+import { dedupeProducts, filterProductsByCategory, getCategoryTreeIds, isMarketplaceSort, shouldShowInitialCatalogueSkeleton } from "@/lib/marketplaceContracts";
 import { getProductListingMeta } from "@/lib/productListingPresentation";
 import { buildMarketplaceDiscoveryHref, buildMarketplaceDiscoveryShortcuts } from "@/lib/marketplaceDiscovery";
 import { toast } from "sonner";
@@ -524,6 +524,14 @@ export default function MarketplacePage() {
   // settles, even if the optional department tree is slower.
   const pageLoading = catalogueLoading;
   const resultsTransitioning = catalogueLoading && products.length > 0;
+  const showInitialProductSkeleton = shouldShowInitialCatalogueSkeleton({
+    loading: catalogueLoading,
+    hasData: Boolean(catalogueData),
+    resultCount: catalogueData?.products.length ?? 0,
+    existingCount: products.length,
+    hasError: Boolean(catalogueError),
+    categoryRouteNotFound,
+  });
 
   const attributeValue = (product: Product, key: string) => {
     const categoryAttributes = getCategoryAttributes(product.variants);
@@ -577,6 +585,22 @@ export default function MarketplacePage() {
     }),
     [categories, categoryContextPending, categoryData?.counts, categoryData?.imageByCategory, productTypeParam, products, selectedCategoryRecord?.id],
   );
+  const selectedCategoryHasProducts = Boolean(
+    Array.from(selectedCategoryIds ?? []).some((categoryId) => (categoryData?.counts?.[categoryId] ?? 0) > 0),
+  );
+  const discoveryShortcutsPending = Boolean(
+    categoryRouteSlug &&
+    !categoryRouteNotFound &&
+    departmentShortcuts.length === 0 &&
+    !catalogueError &&
+    (
+      categoriesLoading ||
+      categoryContextPending ||
+      !catalogueData ||
+      catalogueLoading ||
+      (selectedCategoryHasProducts && catalogueData.products.length > 0 && products.length === 0)
+    ),
+  );
   const parentCategory = useMemo(
     () => selectedCategoryRecord?.parent_id
       ? categories.find((category) => category.id === selectedCategoryRecord.parent_id) ?? null
@@ -621,7 +645,10 @@ export default function MarketplacePage() {
     return options;
   }, [selectedCategoryConfig, selectedCategoryProducts]);
   const activeFilterCount = countActive(filters);
-  const showSortControl = Boolean(selectedCategoryRecord || search.trim() || isVisualSearch);
+  // The route already tells us a category and its sort control will render;
+  // include it before category metadata arrives so the mobile controls do not
+  // wrap one row later and move the catalogue downward.
+  const showSortControl = Boolean(selectedCategoryRecord || categoryRouteSlug || search.trim() || isVisualSearch);
 
   const handleAddToCart = (product: Product) => {
     if (product.variants && (product.variants.sizes?.length || product.variants.colors?.length || product.variants.categoryAttributes)) {
@@ -766,18 +793,26 @@ export default function MarketplacePage() {
           </div>
           <div className="flex-1 min-w-0">
             <AnimatedSection variant="fade-up">
-              {selectedCategoryRecord && (
-                <nav aria-label={t("marketplace.breadcrumbAria") || "Breadcrumb"} className="mb-2 text-xs text-[#6E6C64]">
-                  <Link to="/" className="hover:underline">{t("marketplace.breadcrumbHome")}</Link>
-                  <span className="mx-2">/</span>
-                  {parentCategory ? (
+              {(selectedCategoryRecord || categoryRouteSlug) && (
+                <nav
+                  aria-label={t("marketplace.breadcrumbAria") || "Breadcrumb"}
+                  aria-hidden={!selectedCategoryRecord}
+                  className="mb-2 min-h-4 text-xs text-[#6E6C64]"
+                >
+                  {selectedCategoryRecord && (
                     <>
-                      <Link to={getCategoryPath(parentCategory.slug)} className="hover:underline">{parentCategory.name}</Link>
+                      <Link to="/" className="hover:underline">{t("marketplace.breadcrumbHome")}</Link>
                       <span className="mx-2">/</span>
+                      {parentCategory ? (
+                        <>
+                          <Link to={getCategoryPath(parentCategory.slug)} className="hover:underline">{parentCategory.name}</Link>
+                          <span className="mx-2">/</span>
+                        </>
+                      ) : <Link to="/marketplace" className="hover:underline">{t("marketplace.breadcrumbCategories")}</Link>}
+                      <span className="mx-2">/</span>
+                      <span>{selectedCategoryRecord.name}</span>
                     </>
-                  ) : <Link to="/marketplace" className="hover:underline">{t("marketplace.breadcrumbCategories")}</Link>}
-                  <span className="mx-2">/</span>
-                  <span>{selectedCategoryRecord.name}</span>
+                  )}
                 </nav>
               )}
               <h1 className="text-2xl font-black tracking-tight text-[#111111] dark:text-[#FAF5F2] leading-[1.1] font-sans mb-2 sm:text-3xl">
@@ -790,8 +825,12 @@ export default function MarketplacePage() {
                     ? t("marketplace.categoryDescription", { category: selectedCategoryRecord.name })
                     : t("marketplace.defaultDescription")}
               </p>
-              {departmentShortcuts.length > 0 && (
-                <section className="mb-6" aria-labelledby="department-types">
+              {(departmentShortcuts.length > 0 || discoveryShortcutsPending) && (
+                <section
+                  className="mb-6 min-h-[174px]"
+                  aria-labelledby="department-types"
+                  aria-busy={discoveryShortcutsPending}
+                >
                   <div className="mb-3 flex items-end justify-between gap-3">
                     <div>
                       <h2 id="department-types" className="text-lg font-black tracking-tight text-[#111111] dark:text-[#FAF5F2]">
@@ -802,15 +841,23 @@ export default function MarketplacePage() {
                       <Link to="/marketplace" className="shrink-0 text-xs font-semibold text-[#7A5200] underline underline-offset-4 hover:text-[#111111] dark:text-[#F6C75D]">{t("marketplace.viewAll")}</Link>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-3 pb-2">
-                    {departmentShortcuts.map((category) => (
-                      <DiscoveryShortcutCard
-                        key={category.id}
-                        category={category}
-                        to={buildMarketplaceDiscoveryHref(category)}
-                      />
-                    ))}
-                  </div>
+                  {departmentShortcuts.length > 0 ? (
+                    <div className="flex flex-wrap gap-3 pb-2">
+                      {departmentShortcuts.map((category) => (
+                        <DiscoveryShortcutCard
+                          key={category.id}
+                          category={category}
+                          to={buildMarketplaceDiscoveryHref(category)}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-3 pb-2" aria-hidden="true">
+                      {[...Array(3)].map((_, index) => (
+                        <div key={index} className="h-[126px] w-[92px] shrink-0 animate-pulse rounded-xl bg-[#F1F1EE] dark:bg-[#2A2A2D] sm:w-[104px]" />
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
             </AnimatedSection>
@@ -889,7 +936,7 @@ export default function MarketplacePage() {
                   <div className="h-full w-1/3 animate-[catalogue-progress_1.2s_ease-in-out_infinite] rounded-full bg-[#F6C75D]" />
                 </div>
               )}
-              {pageLoading && products.length === 0 ? (
+              {showInitialProductSkeleton ? (
                 <div role="list" aria-label="Product results" aria-busy="true" className="grid gap-2.5 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
                   {[...Array(10)].map((_, i) => (
                     <div key={i} role="listitem" className="rounded-2xl border border-[#E8E8E8]/40 dark:border-[#222222] bg-white dark:bg-[#1E1E1E] overflow-hidden animate-pulse">
