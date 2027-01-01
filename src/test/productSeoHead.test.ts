@@ -5,6 +5,7 @@ import {
   buildProductJsonLd,
   buildProductTitle,
   injectProductHead,
+  normalizeGtin,
   PRODUCT_STRUCTURED_DATA_ID,
   resolveSiteUrl,
   type ProductSeoInput,
@@ -213,6 +214,22 @@ describe("buildProductJsonLd", () => {
     expect(schema.brand).toBeUndefined();
     expect(schema.image).toBeUndefined();
     expect((schema.offers as Record<string, unknown>).price).toBe("352000.00");
+  });
+
+  it("accepts supported GTIN formats and normalizes separators", () => {
+    expect(normalizeGtin("4006381333931")).toBe("4006381333931");
+    expect(normalizeGtin("96385074")).toBe("96385074");
+    expect(normalizeGtin(" 400638-1333931 ")).toBe("4006381333931");
+  });
+
+  it("rejects placeholders and invalid GTIN check digits", () => {
+    expect(normalizeGtin("000000000000")).toBeNull();
+    expect(normalizeGtin("123456789013")).toBeNull();
+    expect(normalizeGtin("4006381333932")).toBeNull();
+
+    const document = buildProductJsonLd({ ...input, gtin: "000000000000" });
+    const schema = (document["@graph"] as Record<string, unknown>[]).find((node) => node["@type"] === "Product") as Record<string, unknown>;
+    expect(schema.gtin).toBeUndefined();
   });
 
   it("resolves a relative image against the canonical origin", () => {

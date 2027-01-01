@@ -5,6 +5,7 @@ import {
   buildFeedItem,
   buildFeedXml,
   isValidGtin,
+  normalizeGtin,
   feedSellerEligible,
   googleFeedIssues,
   googleProductCategory,
@@ -22,7 +23,7 @@ describe("google feed helpers", () => {
       currency: "NGN",
       brand: "Samsung",
       condition: "new",
-      gtin: "1234567890123",
+      gtin: "4006381333931",
       mpn: "GN10-01",
       stock_quantity: 12,
       product_type: "Electronics > Phones",
@@ -40,7 +41,7 @@ describe("google feed helpers", () => {
     expect(xml).toContain("<g:availability>in_stock</g:availability>");
     expect(xml).toContain("<g:condition>new</g:condition>");
     expect(xml).toContain("<g:brand>Samsung</g:brand>");
-    expect(xml).toContain("<g:gtin>1234567890123</g:gtin>");
+    expect(xml).toContain("<g:gtin>4006381333931</g:gtin>");
     expect(xml).toContain("<g:product_type>Electronics &gt; Phones</g:product_type>");
     expect(xml).toContain("<g:image_link>https://cdn.example.com/primary.jpg</g:image_link>");
     expect(xml).toContain("<g:additional_image_link>https://cdn.example.com/secondary.jpg</g:additional_image_link>");
@@ -97,7 +98,22 @@ describe("google feed helpers", () => {
   it("validates GTIN length and check digit", () => {
     expect(isValidGtin("4006381333931")).toBe(true);
     expect(isValidGtin("4006381333932")).toBe(false);
+    expect(isValidGtin("000000000000")).toBe(false);
     expect(isValidGtin("12345")).toBe(false);
+    expect(normalizeGtin(" 400638-1333931 ")).toBe("4006381333931");
+  });
+
+  it("omits invalid placeholder GTINs from feed XML", () => {
+    const item = buildFeedItem({
+      id: "prod_invalid_gtin",
+      title: "Phone without a verified identifier",
+      price: 100000,
+      gtin: "000000000000",
+      images: ["https://cdn.example.com/phone.jpg"],
+    });
+
+    expect(item).not.toContain("<g:gtin>");
+    expect(item).toContain("<g:identifier_exists>false</g:identifier_exists>");
   });
 
   it("accepts only eligible sellers and rejects ineligible ones with the same rule the feed uses", () => {

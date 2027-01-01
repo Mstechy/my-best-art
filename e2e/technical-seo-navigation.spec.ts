@@ -6,6 +6,15 @@ function readJsonLd(page: Page) {
   return page.locator("script#page-structured-data").evaluate((node) => JSON.parse(node.textContent || "{}"));
 }
 
+function findSchemaNode(document: Record<string, unknown>, type: string): Record<string, unknown> {
+  const nodes = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
+  const node = nodes.find((candidate) => {
+    return candidate && typeof candidate === "object" && (candidate as Record<string, unknown>)["@type"] === type;
+  });
+  expect(node, `expected ${type} JSON-LD node`).toBeTruthy();
+  return node as Record<string, unknown>;
+}
+
 test("client-side navigation updates title, canonical, social metadata and category schema", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -30,10 +39,11 @@ test("client-side navigation updates title, canonical, social metadata and categ
   const categoryUrl = `https://www.tradibu.com${new URL(page.url()).pathname}`;
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", categoryUrl);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", categoryUrl);
-  const categorySchema = await readJsonLd(page);
-  expect(categorySchema["@type"]).toBe("CollectionPage");
+  const categorySchemaDocument = await readJsonLd(page);
+  const categorySchema = findSchemaNode(categorySchemaDocument, "CollectionPage");
   expect(categorySchema.url).toBe(categoryUrl);
-  expect(categorySchema.breadcrumb["@type"]).toBe("BreadcrumbList");
+  const categoryBreadcrumb = findSchemaNode(categorySchemaDocument, "BreadcrumbList");
+  expect(categoryBreadcrumb["@type"]).toBe("BreadcrumbList");
 
   const productLink = page.locator('main:visible a[href^="/product/"]').first();
   await expect(productLink).toBeVisible({ timeout: 30_000 });
@@ -42,8 +52,10 @@ test("client-side navigation updates title, canonical, social metadata and categ
   const productUrl = `https://www.tradibu.com${new URL(page.url()).pathname}`;
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", productUrl);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", productUrl);
-  const productSchema = await readJsonLd(page);
-  expect(productSchema["@type"]).toBe("Product");
-  expect(productSchema.offers.url).toBe(productUrl);
-  expect(productSchema.breadcrumb["@type"]).toBe("BreadcrumbList");
+  const productSchemaDocument = await readJsonLd(page);
+  const productSchema = findSchemaNode(productSchemaDocument, "Product");
+  const productOffers = productSchema.offers as Record<string, unknown>;
+  expect(productOffers.url).toBe(productUrl);
+  const productBreadcrumb = findSchemaNode(productSchemaDocument, "BreadcrumbList");
+  expect(productBreadcrumb["@type"]).toBe("BreadcrumbList");
 });

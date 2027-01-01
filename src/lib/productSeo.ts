@@ -124,6 +124,29 @@ function collapseWhitespace(value: string): string {
 }
 
 /**
+ * Return a canonical GTIN only when it is a supported, valid identifier.
+ *
+ * Seller input sometimes contains spaces or hyphens, so those separators are
+ * tolerated. Placeholder values and identifiers with a bad check digit are
+ * rejected rather than being published as misleading Product structured data.
+ * GTIN-8, GTIN-12, GTIN-13 and GTIN-14 are the supported schema.org formats.
+ */
+export function normalizeGtin(value: string | null | undefined): string | null {
+  const digits = typeof value === "string" ? value.replace(/[\s-]/g, "") : "";
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits) || /^0+$/.test(digits)) return null;
+
+  let sum = 0;
+  let weight = 3;
+  for (let index = digits.length - 2; index >= 0; index -= 1) {
+    sum += Number(digits[index]) * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+
+  const expectedCheckDigit = (10 - (sum % 10)) % 10;
+  return expectedCheckDigit === Number(digits[digits.length - 1]) ? digits : null;
+}
+
+/**
  * Cut at a word boundary where possible and drop trailing punctuation, so a
  * truncated description never ends mid-word or on a dangling comma.
  */
@@ -200,7 +223,7 @@ export function buildProductJsonLd(input: ProductSeoInput): Record<string, unkno
   // survive the spread instead of this product-specific one.
   const description = input.description ? collapseWhitespace(input.description) : `Buy ${name} on Tradibu.`;
   const brand = input.brand ? collapseWhitespace(String(input.brand)) : "";
-  const gtin = input.gtin ? collapseWhitespace(String(input.gtin)) : "";
+  const gtin = normalizeGtin(input.gtin);
   const mpn = input.mpn ? collapseWhitespace(String(input.mpn)) : "";
   const rawCondition = String(input.condition || "").toLowerCase();
   const itemCondition = rawCondition.includes("refurb")

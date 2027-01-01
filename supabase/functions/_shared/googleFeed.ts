@@ -134,15 +134,23 @@ export function feedAvailability(stock?: number | string | null): "in_stock" | "
   return Number(stock) > 0 ? "in_stock" : "out_of_stock";
 }
 
-export function isValidGtin(value: string): boolean {
-  const digits = value.trim();
-  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits)) return false;
-  const checkDigit = Number(digits[digits.length - 1]);
+export function normalizeGtin(value: string | null | undefined): string | null {
+  const digits = typeof value === "string" ? value.replace(/[\s-]/g, "") : "";
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits) || /^0+$/.test(digits)) return null;
+
   let sum = 0;
-  for (let index = digits.length - 2, position = 0; index >= 0; index--, position++) {
-    sum += Number(digits[index]) * (position % 2 === 0 ? 3 : 1);
+  let weight = 3;
+  for (let index = digits.length - 2; index >= 0; index -= 1) {
+    sum += Number(digits[index]) * weight;
+    weight = weight === 3 ? 1 : 3;
   }
-  return (10 - (sum % 10)) % 10 === checkDigit;
+
+  const expectedCheckDigit = (10 - (sum % 10)) % 10;
+  return expectedCheckDigit === Number(digits[digits.length - 1]) ? digits : null;
+}
+
+export function isValidGtin(value: string): boolean {
+  return normalizeGtin(value) !== null;
 }
 
 export const isHttps = (value: string) => {
@@ -209,7 +217,7 @@ export function buildFeedItem(product: FeedProduct, options: FeedItemOptions = {
   const brand = stripHtml(product.brand) || stripHtml(options.defaultBrand);
   if (brand) lines.push(`    <g:brand>${escapeXml(brand)}</g:brand>`);
 
-  const gtin = stripHtml(product.gtin);
+  const gtin = normalizeGtin(product.gtin);
   const mpn = stripHtml(product.mpn);
   if (gtin) lines.push(`    <g:gtin>${escapeXml(gtin)}</g:gtin>`);
   if (mpn) lines.push(`    <g:mpn>${escapeXml(mpn)}</g:mpn>`);
