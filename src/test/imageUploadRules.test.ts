@@ -18,13 +18,14 @@ import {
   checkImageUpload,
   imageFormatOf,
   MIN_UPLOAD_SHORT_SIDE,
+  RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE,
   type ImageUploadCheckInput,
 } from "@/lib/imageDimensions";
 import { MAX_IMAGE_SIZE_BYTES } from "@/lib/sellerListing/listingForm";
 
 const check = (overrides: Partial<ImageUploadCheckInput> = {}) =>
   checkImageUpload({
-    width: 1200,
+    width: 1600,
     height: 1600,
     bytes: 500_000,
     type: "image/jpeg",
@@ -74,6 +75,12 @@ describe("checkImageUpload", () => {
   it("accepts exactly the minimum short side", () => {
     expect(check({ width: 800, height: 2000 }).errors).toEqual([]);
     expect(check({ width: 2000, height: 800 }).errors).toEqual([]);
+  });
+
+  it("warns below the recommended Google Shopping size without blocking the upload", () => {
+    const result = check({ width: 1200, height: 1600 });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings.join(" ")).toContain(`${RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE}px`);
   });
 
   it("rejects a file over the byte ceiling", () => {

@@ -52,6 +52,14 @@ export const MAX_DISPLAY_ASPECT_RATIO = 1;
 export const MIN_UPLOAD_SHORT_SIDE = 800;
 
 /**
+ * Recommended shortest edge for the original submitted to Google Shopping.
+ * This is intentionally a warning threshold, not a publish floor: a genuine
+ * 800px seller photo remains usable on Tradibu while the seller is told that a
+ * larger original will perform better in high-resolution shopping surfaces.
+ */
+export const RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE = 1500;
+
+/**
  * Formats a SELLER may publish.
  *
  * jpg/jpeg/png/webp only, deliberately. GIF and SVG can be STORED as the original

@@ -14,6 +14,7 @@ import {
   MAX_DISPLAY_ASPECT_RATIO,
   MIN_DISPLAY_ASPECT_RATIO,
   MIN_UPLOAD_SHORT_SIDE,
+  RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE,
   normalizeImageDimensions,
   positiveInt,
   type AllowedImageFormat,
@@ -122,6 +123,9 @@ export function imageFormatOf(
  *   * `warnings` do NOT block - a crop outside the recommended 3:4-1:1 window is a
  *     legitimate creative choice, the feed cover-crops it safely, and refusing it
  *     would stop a seller publishing a real product over a stylistic preference.
+ *     A source below the recommended Google Shopping size is also advisory: it
+ *     remains usable on Tradibu but should be replaced with a larger original
+ *     when the seller has one.
  *
  * Dimension and size checks are skipped when the value is unknown, so a file whose
  * header could not be read is governed by format and byte size alone.
@@ -147,6 +151,10 @@ export function checkImageUpload(input: ImageUploadCheckInput): ImageUploadCheck
     if (shortSide < MIN_UPLOAD_SHORT_SIDE) {
       errors.push(
         `The shortest side is ${shortSide}px. Upload at least ${MIN_UPLOAD_SHORT_SIDE}px on the short side.`,
+      );
+    } else if (shortSide < RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE) {
+      warnings.push(
+        `For stronger Google Shopping image quality, use an original with at least ${RECOMMENDED_GOOGLE_IMAGE_SHORT_SIDE}px on the shortest side.`,
       );
     }
     const ratio = dimensions.width / dimensions.height;
